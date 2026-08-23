@@ -284,7 +284,8 @@ function renderPlan() {
   }).join('');
 
   container.querySelectorAll('.day').forEach(el => {
-    el.addEventListener('click', () => {
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('.exercise-item')) return;
       const idx = +el.getAttribute('data-index');
       activeDay = activeDay === idx ? null : idx;
       renderPlan();
