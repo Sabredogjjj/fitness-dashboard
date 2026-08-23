@@ -246,12 +246,6 @@ const support = [
   { name: 'Windshield wipers', description: 'Lie on your back, feet wider than shoulders and knees bent. Drop both knees to one side, then the other, to improve hip rotation.' }
 ];
 
-const moveMap = {};
-plan.forEach(s => s.sections.forEach(sec => sec.items.forEach(item => {
-  if (item && item.name) moveMap[item.name] = item;
-})));
-stretchGroups.forEach(g => g.exercises.forEach(ex => moveMap[ex.name] = ex));
-support.forEach(s => moveMap[s.name] = s);
 
 const stretchGroups = [
   {
@@ -303,6 +297,13 @@ const stretchGroups = [
     ]
   }
 ];
+
+const moveMap = {};
+plan.forEach(s => s.sections.forEach(sec => sec.items.forEach(item => {
+  if (item && item.name) moveMap[item.name] = item;
+})));
+stretchGroups.forEach(g => g.exercises.forEach(ex => moveMap[ex.name] = ex));
+support.forEach(s => moveMap[s.name] = s);
 
 let activeDay = null;
 
