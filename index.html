@@ -10,7 +10,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
 .container { max-width: 800px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
 h1, h2 { margin-top: 0; }
 h2 { margin-top: 1.8rem; border-bottom: 1px solid #eee; padding-bottom: 0.4rem; }
-.day { border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+h3 { margin: 0.6rem 0 0.3rem; font-size: 1rem; }
+h4 { margin: 0.5rem 0 0.2rem; font-size: 0.95rem; color: #444; }
+.day { border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; cursor: pointer; transition: border-color 0.15s; }
+.day:hover { border-color: #007bff; }
+.day.active { border-color: #007bff; box-shadow: 0 0 0 2px rgba(0,123,255,0.15); }
 .day-off { background: #f0f7ff; }
 .day-header { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.4rem; display: flex; justify-content: space-between; }
 .day-meta { color: #666; font-size: 0.9rem; }
@@ -18,12 +22,17 @@ h2 { margin-top: 1.8rem; border-bottom: 1px solid #eee; padding-bottom: 0.4rem; 
 .tag-cardio { background: #d1f7d1; }
 .tag-strength { background: #ffe0b2; }
 .tag-stretch { background: #e1d4f7; }
+.day-details { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid #eee; }
+.day-details ul { margin: 0.3rem 0 0.8rem; padding-left: 1.2rem; }
+.day-details li { margin-bottom: 0.3rem; }
 .checkin { padding: 1rem; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; }
 .row { margin-bottom: 0.8rem; }
 label { display: block; font-weight: 600; margin-bottom: 0.2rem; }
 select, input, textarea { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
 button { background: #007bff; color: #fff; border: none; padding: 0.7rem 1.2rem; border-radius: 4px; cursor: pointer; font-size: 1rem; }
 button:hover { background: #0056b3; }
+button.secondary { background: #6c757d; }
+button.secondary:hover { background: #545b62; }
 .recommendation { background: #fff3cd; border: 1px solid #ffeeba; padding: 1rem; border-radius: 4px; margin-top: 1rem; }
 .recommendation.good { background: #d1f7d1; border-color: #c3e6c3; }
 .recommendation.caution { background: #fff3cd; border-color: #ffeeba; }
@@ -32,12 +41,16 @@ button:hover { background: #0056b3; }
 .history table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
 .history th, .history td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd; font-size: 0.9rem; }
 .section { margin-top: 1.5rem; padding: 1rem; border: 1px solid #ddd; border-radius: 6px; }
+.stretch-group { margin-bottom: 1rem; }
+.stretch-group ul { margin: 0.3rem 0; padding-left: 1.2rem; }
+.stretch-group li { margin-bottom: 0.3rem; }
+.hidden { display: none; }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>Fitness Dashboard</h1>
-  <p class="small">3 cardio, 3 strength, daily stretching. Longer sessions on Friday, Saturday and Sunday.</p>
+  <p class="small">3 cardio, 3 strength, daily stretching. Longer sessions on Friday, Saturday and Sunday. Tap a day for the full session.</p>
 
   <h2>Weekly Plan</h2>
   <div id="plan"></div>
@@ -90,37 +103,136 @@ button:hover { background: #0056b3; }
   <div id="history" class="history"></div>
 
   <div class="section">
-    <h2>Daily Stretching</h2>
-    <p><strong>Neck / back:</strong> chin tucks, upper trap stretch, thoracic extension, cat-cow, child's pose.</p>
-    <p><strong>Hamstrings:</strong> leg swings, standing hamstring stretch, seated fold, supine strap stretch.</p>
-    <p><strong>Hips / glutes:</strong> 90/90, pigeon, couch stretch, wall calf stretch.</p>
-    <p>Sunday is the long 30-45 minute mobility session.</p>
+    <h2>Full Stretching Guide</h2>
+    <p class="small">Do the neck/back, hamstring and hip sections every day. Add the Sunday long routine on Sunday.</p>
+    <button id="toggleStretch" class="secondary">Show / hide stretches</button>
+    <div id="stretchContent" class="hidden" style="margin-top:1rem;"></div>
   </div>
 </div>
 
 <script>
 const plan = [
-  { day: 'Monday', work: true, type: 'cardio', focus: 'Zone 2 easy run', duration: '35-45 min', tags: ['cardio'], detail: 'Conversational pace. Build aerobic base and durability.' },
-  { day: 'Tuesday', work: true, type: 'strength', focus: 'Compound pull / posterior chain', duration: '50-60 min', tags: ['strength'], detail: 'Deadlift, pull-ups, Bulgarian split squat, single-leg RDL, face pulls, plank.' },
-  { day: 'Wednesday', work: true, type: 'cardio', focus: 'Tempo or threshold', duration: '40-45 min', tags: ['cardio'], detail: '10 min warm-up, 15-20 min threshold, cool down. Rotate with intervals.' },
-  { day: 'Thursday', work: true, type: 'strength', focus: 'Running-specific strength', duration: '50-60 min', tags: ['strength'], detail: 'Back squat, walking lunges, RDL, calf raises, step-ups, Copenhagen plank, dead bug.' },
-  { day: 'Friday', work: false, type: 'strength', focus: 'Full compound + running power', duration: '75-90 min', tags: ['strength'], detail: 'Bench, overhead press, deadlift, squat, row, single-leg RDL, box step-ups, calf raises, core.' },
-  { day: 'Saturday', work: false, type: 'cardio', focus: 'Parkrun, threshold or long run', duration: '60-75 min', tags: ['cardio'], detail: 'Parkrun 5K, 8-10 km threshold, or 60-75 min easy long run. Rotate weekly.' },
-  { day: 'Sunday', work: false, type: 'stretch', focus: 'Long mobility / stretching', duration: '30-45 min', tags: ['stretch'], detail: 'Foam rolling, neck/back, hamstrings, deep squat, thoracic rotations, shoulders.' }
+  {
+    day: 'Monday', work: true, type: 'cardio', focus: 'Zone 2 easy run', duration: '35-45 min', tags: ['cardio'],
+    detail: 'Conversational pace. Build aerobic base and durability.',
+    sections: [
+      { title: 'Warm-up', items: ['5 min easy walk/jog', 'Ankle rocks 20 each side', 'Leg swings front-to-back and side-to-side 10 each leg'] },
+      { title: 'Main set', items: ['25-35 min at conversational pace', 'Heart rate in Zone 2', 'Relaxed shoulders, easy breathing'] },
+      { title: 'Cool-down', items: ['5 min easy walk', 'Standing hamstring stretch 30 s each leg', 'Wall calf stretch 30 s each leg'] }
+    ]
+  },
+  {
+    day: 'Tuesday', work: true, type: 'strength', focus: 'Compound pull / posterior chain', duration: '50-60 min', tags: ['strength'],
+    detail: 'Deadlift, pull-ups, Bulgarian split squat, single-leg RDL, face pulls, plank.',
+    sections: [
+      { title: 'Warm-up', items: ['5 min easy bike, row or jog', 'Pull-ups 2-3 sets to near-failure', 'Hip circles and leg swings 10 each', 'Glute bridge 2 x 10'] },
+      { title: 'Main work', items: ['Deadlift or trap-bar deadlift 3 x 5', 'Pull-ups or lat pulldown 3 x 6-8', 'Bulgarian split squat 3 x 8 each leg', 'Single-leg RDL 3 x 8 each leg', 'Bent-over dumbbell row 3 x 8-10', 'Face pulls / band pull-aparts 3 x 15', 'Pallof press 3 x 10 each side', 'Plank 3 x 45-60 s'] },
+      { title: 'Cool-down', items: ['Hamstring, glute and lower-back stretches', 'Neck and thoracic mobility', 'Child\'s pose 60 s'] }
+    ]
+  },
+  {
+    day: 'Wednesday', work: true, type: 'cardio', focus: 'Tempo or threshold', duration: '40-45 min', tags: ['cardio'],
+    detail: '10 min warm-up, 15-20 min threshold, cool down. Rotate with intervals.',
+    sections: [
+      { title: 'Warm-up', items: ['10 min easy jog', '2-3 short strides', 'Dynamic leg swings'] },
+      { title: 'Main set (pick one)', items: ['Option A: 15-20 min continuous at threshold pace (~7:10-7:20/mile)', 'Option B: 4-6 x 3 min @ threshold with 90 s easy recovery', 'Keep effort sustainable and controlled'] },
+      { title: 'Cool-down', items: ['5-10 min easy jog or walk', 'Calf and hip flexor stretches'] }
+    ]
+  },
+  {
+    day: 'Thursday', work: true, type: 'strength', focus: 'Running-specific strength', duration: '50-60 min', tags: ['strength'],
+    detail: 'Back squat, walking lunges, RDL, calf raises, step-ups, Copenhagen plank, dead bug.',
+    sections: [
+      { title: 'Warm-up', items: ['5 min easy jog', 'Leg swings, high knees, butt kicks', 'Ankle rocks + calf raises 2 x 15', 'Sit-ups 2 x 15-20'] },
+      { title: 'Main work', items: ['Back squat or front squat 3 x 5', 'Walking lunges 3 x 10 each leg', 'Romanian deadlift 3 x 8', 'Calf raises straight + bent knee 3 x 15-20', 'Step-ups (weighted if possible) 3 x 10 each leg', 'Copenhagen plank 3 x 20-30 s each side', 'Dead bug 3 x 8 each side', 'Bird-dog 3 x 8 each side'] },
+      { title: 'Cool-down', items: ['Calf, hamstring and hip flexor stretches', 'Foam roll calves if tight'] }
+    ]
+  },
+  {
+    day: 'Friday', work: false, type: 'strength', focus: 'Full compound + running power', duration: '75-90 min', tags: ['strength'],
+    detail: 'Bench, overhead press, deadlift, squat, row, single-leg RDL, box step-ups, calf raises, core.',
+    sections: [
+      { title: 'Warm-up', items: ['10 min easy bike, row or jog', 'World\'s greatest stretch 5 each side', 'Pull-ups 3 sets to near-failure', 'Sit-ups 3 x 15-20', 'Band pull-aparts 2 x 15'] },
+      { title: 'Main work', items: ['Bench press or weighted push-ups 3 x 6-8', 'Overhead press 3 x 6-8', 'Trap-bar deadlift 3 x 5', 'Barbell or goblet squat 3 x 5', 'Bent-over barbell row 3 x 6-8', 'Single-leg RDL 3 x 8 each leg', 'Box step-ups 3 x 10 each leg', 'Calf raise complex (straight/bent knee) 3 x 15 each', 'Hanging leg raise or ab wheel 3 x 8-10', 'Side plank 3 x 30-45 s each side'] },
+      { title: 'Cool-down', items: ['Full body stretch with emphasis on hamstrings, back and neck', 'Thoracic extension over roller', 'Deep squat hold 60-90 s'] }
+    ]
+  },
+  {
+    day: 'Saturday', work: false, type: 'cardio', focus: 'Parkrun, threshold or long run', duration: '60-75 min', tags: ['cardio'],
+    detail: 'Parkrun 5K, 8-10 km threshold, or 60-75 min easy long run. Rotate weekly.',
+    sections: [
+      { title: 'Warm-up', items: ['10-15 min easy jog', 'Leg swings and 3-4 strides', 'Optional: a few short surges to race pace'] },
+      { title: 'Main set (rotate weekly)', items: ['Option A: Parkrun 5K race + 15-20 min warm-up/cool-down', 'Option B: 8-10 km threshold run', 'Option C: 60-75 min easy long run', 'Option D: 30 min easy + 20 min tempo + 15 min cool-down'] },
+      { title: 'Cool-down', items: ['10-15 min easy jog or walk', 'Full lower-body stretch', 'Foam roll if needed'] }
+    ]
+  },
+  {
+    day: 'Sunday', work: false, type: 'stretch', focus: 'Long mobility / stretching', duration: '30-45 min', tags: ['stretch'],
+    detail: 'Foam rolling, neck/back, hamstrings, deep squat, thoracic rotations, shoulders.',
+    sections: [
+      { title: 'Soft tissue', items: ['Foam roll full back, quads, IT band, calves, hamstrings 10 min'] },
+      { title: 'Neck / upper back', items: ['Chin tucks 2 x 10', 'Upper trapezius stretch 30 s each', 'Levator scapulae stretch 30 s each', 'Thoracic extension over roller 60 s', 'Cat-cow 10 reps', 'Child\'s pose 60 s'] },
+      { title: 'Hamstrings / posterior chain', items: ['Dynamic leg swings 10 each', 'Standing hamstring stretch 30 s each', 'Seated forward fold 60 s', 'Supine hamstring strap stretch 60 s each leg'] },
+      { title: 'Hips / glutes / calves', items: ['90/90 hip stretch 60 s each', 'Pigeon pose 60 s each', 'Couch stretch 30 s each', 'Wall calf stretch 30 s each, knee straight and bent'] },
+      { title: 'Extra mobility', items: ['Thoracic rotations 10 each side', 'Shoulder dislocates with band 2 x 10', 'Deep squat hold 2 min', 'Windshield wipers 10 each side'] }
+    ]
+  }
 ];
+
+const stretches = [
+  { name: 'Neck / upper back (daily)', items: ['Chin tucks 2 x 10', 'Upper trapezius stretch 30 s each side', 'Levator scapulae stretch 30 s each side', 'Thoracic extension over foam roller 60 s', 'Cat-cow 10 reps', 'Child\'s pose 60 s'] },
+  { name: 'Hamstrings / posterior (daily)', items: ['Dynamic leg swings 10 each leg', 'Standing hamstring stretch 30 s each leg', 'Seated forward fold 60 s', 'Supine hamstring strap stretch 60 s each leg'] },
+  { name: 'Hips / glutes / calves (daily)', items: ['90/90 hip stretch 60 s each side', 'Pigeon pose 60 s each side', 'Couch stretch (hip flexor) 30 s each side', 'Wall calf stretch 30 s each side, knee straight and bent'] },
+  { name: 'Back / neck pain support (daily)', items: ['Face pulls or band pull-aparts 3 x 15', 'Dead bugs 3 x 8 each side', 'Bird-dogs 3 x 8 each side', 'Chin tucks throughout the day'] },
+  { name: 'Sunday long mobility (30-45 min)', items: ['Foam roll full body 10 min', 'Neck/upper back routine', 'Hamstring/posterior routine', 'Hip/glute/calf routine', 'Deep squat hold 2 min', 'Thoracic rotations 10 each side', 'Shoulder dislocates with band 2 x 10', 'Windshield wiper hip IR/ER 10 each side'] }
+];
+
+let activeDay = null;
 
 function renderPlan() {
   const container = document.getElementById('plan');
   container.innerHTML = plan.map((s, i) => {
     const tags = s.tags.map(t => `<span class="tag tag-${t}">${t.toUpperCase()}</span>`).join('');
+    const details = activeDay === i ? renderDayDetails(s) : '';
+    const cls = activeDay === i ? 'day active' : 'day';
     return `
-      <div class="day ${s.work ? '' : 'day-off'}">
+      <div class="${cls} ${s.work ? '' : 'day-off'}" data-index="${i}">
         <div class="day-header"><span>${s.day} ${s.work ? '' : '(off work)'}</span><span class="day-meta">${s.duration}</span></div>
         <div>${tags} <strong>${s.focus}</strong></div>
         <p class="small">${s.detail}</p>
+        ${details}
       </div>
     `;
   }).join('');
+
+  container.querySelectorAll('.day').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = +el.getAttribute('data-index');
+      activeDay = activeDay === idx ? null : idx;
+      renderPlan();
+    });
+  });
+}
+
+function renderDayDetails(s) {
+  return `
+    <div class="day-details">
+      ${s.sections.map(sec => `
+        <h4>${sec.title}</h4>
+        <ul>${sec.items.map(item => `<li>${item}</li>`).join('')}</ul>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderStretches() {
+  const container = document.getElementById('stretchContent');
+  container.innerHTML = stretches.map(g => `
+    <div class="stretch-group">
+      <h3>${g.name}</h3>
+      <ul>${g.items.map(item => `<li>${item}</li>`).join('')}</ul>
+    </div>
+  `).join('');
 }
 
 function populateSelects() {
@@ -237,8 +349,13 @@ function generateICS() {
 document.getElementById('date').valueAsDate = new Date();
 document.getElementById('checkinForm').addEventListener('submit', renderRecommendation);
 document.getElementById('icsBtn').addEventListener('click', generateICS);
+document.getElementById('toggleStretch').addEventListener('click', () => {
+  const el = document.getElementById('stretchContent');
+  el.classList.toggle('hidden');
+});
 
 renderPlan();
+renderStretches();
 populateSelects();
 renderHistory();
 </script>
