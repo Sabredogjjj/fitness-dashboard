@@ -25,6 +25,10 @@ h4 { margin: 0.5rem 0 0.2rem; font-size: 0.95rem; color: #444; }
 .day-details { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid #eee; }
 .day-details ul { margin: 0.3rem 0 0.8rem; padding-left: 1.2rem; }
 .day-details li { margin-bottom: 0.3rem; }
+.day-details .exercise-item { padding: 0.6rem; border: 1px solid #eee; border-radius: 4px; margin: 0.4rem 0; cursor: pointer; }
+.day-details .exercise-item:hover { background: #f9f9f9; border-color: #ddd; }
+.exercise-detail, .stretch-detail { margin-top: 0.5rem; padding: 0.8rem; background: #f8f8f8; border-radius: 4px; }
+.exercise-detail img, .stretch-detail img { width: 100%; max-width: 320px; height: auto; border-radius: 4px; display: block; margin-bottom: 0.6rem; }
 .checkin { padding: 1rem; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; }
 .row { margin-bottom: 0.8rem; }
 label { display: block; font-weight: 600; margin-bottom: 0.2rem; }
@@ -45,15 +49,12 @@ button.secondary:hover { background: #545b62; }
 .stretch-group h3 { border-bottom: 1px solid #eee; padding-bottom: 0.3rem; }
 .stretch-item { padding: 0.6rem; border: 1px solid #eee; border-radius: 4px; margin: 0.4rem 0; cursor: pointer; }
 .stretch-item:hover { background: #f9f9f9; border-color: #ddd; }
-.stretch-detail { margin-top: 0.5rem; padding: 0.8rem; background: #f8f8f8; border-radius: 4px; }
-.stretch-detail img { width: 100%; max-width: 320px; height: auto; border-radius: 4px; display: block; margin-bottom: 0.6rem; }
-.hidden { display: none; }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>Fitness Dashboard</h1>
-  <p class="small">3 cardio, 3 strength, daily stretching. Strength on Mon, Wed, Fri. Saturday kept free for parkrun. Longer sessions on Friday, Saturday and Sunday. Tap a day or a stretch for details.</p>
+  <p class="small">3 cardio, 3 strength, daily stretching. Strength on Mon, Wed, Fri. Saturday kept free for parkrun. Longer sessions on Friday, Saturday and Sunday. Tap a day, stretch or exercise for details.</p>
 
   <h2>Weekly Plan</h2>
   <div id="plan"></div>
@@ -119,7 +120,16 @@ const plan = [
     detail: 'Deadlift, squat, row, bicep curls, single-leg RDL, weighted sit-ups.',
     sections: [
       { title: 'Warm-up', items: ['5 min easy bike, row or jog', 'Pull-ups 3 sets to near-failure', 'World\'s greatest stretch 5 each side', 'Hip circles and leg swings 10 each'] },
-      { title: 'Main work', items: ['Trap-bar deadlift 3 x 5', 'Back squat 3 x 5', 'Bent-over barbell row 3 x 6-8', 'Bicep curls 3 x 10', 'Single-leg RDL 3 x 8 each leg', 'Box step-ups 3 x 10 each leg', 'Weighted sit-ups 3 x 15-20', 'Side plank 3 x 30-45 s each side'] },
+      { title: 'Main work', items: [
+        { name: 'Trap-bar deadlift', sets: '3 x 5', description: 'Stand inside a trap-bar, grip the handles, keep the chest up and sit the hips back. Drive through the floor to stand tall. Lower back and glute friendly.' },
+        { name: 'Back squat', sets: '3 x 5', description: 'Rest the bar across the upper back, brace your core, sit back and down to depth, then drive through the whole foot to stand.' },
+        { name: 'Bent-over barbell row', sets: '3 x 6-8', description: 'Hinge at the hips, keep a flat back, and pull the bar to the lower ribs. Squeeze the shoulder blades together at the top.' },
+        { name: 'Bicep curls', sets: '3 x 10', description: 'Hold dumbbells or a barbell with palms up, curl toward the shoulders, then lower under control. Keep elbows tucked at your sides.' },
+        { name: 'Single-leg RDL', sets: '3 x 8 each leg', description: 'Hold a weight in one hand, balance on the opposite leg, hinge forward with a straight back, and feel the stretch in the hamstring. Stand tall to finish.' },
+        { name: 'Box step-ups', sets: '3 x 10 each leg', description: 'Step onto a sturdy box, driving through the heel. Stand tall at the top, then lower with control. Great for running leg drive.' },
+        { name: 'Weighted sit-ups', sets: '3 x 15-20', description: 'Hold a weight plate or dumbbell close to the chest, sit all the way up, then lower slowly. Keep feet anchored.' },
+        { name: 'Side plank', sets: '3 x 30-45 s each side', description: 'Balance on one forearm and the side of the foot, lift the hips so the body is straight. Hold without letting the hips sag.' }
+      ]},
       { title: 'Cool-down', items: ['Full body stretch', 'Hamstring and lower-back emphasis', 'Thoracic extension over roller'] }
     ]
   },
@@ -137,7 +147,16 @@ const plan = [
     detail: 'Squat, RDL, lunges, step-ups, calf raises, Copenhagen plank, dead bug.',
     sections: [
       { title: 'Warm-up', items: ['5 min easy jog', 'Leg swings, high knees, butt kicks', 'Ankle rocks + calf raises 2 x 15', 'Glute bridge 2 x 10'] },
-      { title: 'Main work', items: ['Back squat or front squat 3 x 5', 'Romanian deadlift 3 x 8', 'Walking lunges 3 x 10 each leg', 'Step-ups (weighted if possible) 3 x 10 each leg', 'Calf raises straight + bent knee 3 x 15-20', 'Copenhagen plank 3 x 20-30 s each side', 'Dead bug 3 x 8 each side', 'Bird-dog 3 x 8 each side'] },
+      { title: 'Main work', items: [
+        { name: 'Back squat or front squat', sets: '3 x 5', description: 'Sit back and down between the legs, drive through the feet and stand tall. Front squat keeps the torso more upright if lower-back is sensitive.' },
+        { name: 'Romanian deadlift', sets: '3 x 8', description: 'Hold a bar or dumbbells, push the hips back with a slight knee bend, lower until the hamstrings stretch, then hinge back to standing.' },
+        { name: 'Walking lunges', sets: '3 x 10 each leg', description: 'Step forward into a lunge, lightly touch the back knee, then drive through the front foot to stand and step into the next rep.' },
+        { name: 'Step-ups', sets: '3 x 10 each leg', description: 'Step onto a box, fully extend the hip and knee at the top, then lower under control. Add weight if balance is solid.' },
+        { name: 'Calf raises straight + bent knee', sets: '3 x 15-20', description: 'Rise up onto the toes with knees straight, then repeat with knees slightly bent. This hits both the gastrocnemius and soleus.' },
+        { name: 'Copenhagen plank', sets: '3 x 20-30 s each side', description: 'Lie on one side with the top foot supported on a bench, lift the hips off the floor. Builds the inner thigh and groin for running stability.' },
+        { name: 'Dead bug', sets: '3 x 8 each side', description: 'Lie on your back, extend the opposite arm and leg while keeping the lower back flat. Alternate sides slowly.' },
+        { name: 'Bird-dog', sets: '3 x 8 each side', description: 'On all fours, extend the opposite arm and leg, hold briefly, then switch. Keeps the spine stable and strengthens the core.' }
+      ]},
       { title: 'Cool-down', items: ['Calf, hamstring and hip flexor stretches', 'Foam roll calves if tight'] }
     ]
   },
@@ -155,7 +174,16 @@ const plan = [
     detail: 'Overhead press, push-ups, weighted dips, lateral raises, weighted sit-ups, face pulls.',
     sections: [
       { title: 'Warm-up', items: ['5 min easy bike, row or jog', 'Shoulder dislocates with band 2 x 10', 'Arm circles 20 each direction', 'Scapular push-ups 2 x 10', 'Dead bugs 2 x 10'] },
-      { title: 'Main work', items: ['Overhead press 3 x 8', 'Push-ups (weighted if possible) 3 x 12', 'Tricep dips (weighted or bodyweight) 3 x 10-12', 'Lateral raises 3 x 12', 'Bent-over rear delt fly 3 x 12', 'Weighted sit-ups 3 x 15-20', 'Face pulls / band pull-aparts 3 x 15', 'Plank 3 x 45-60 s'] },
+      { title: 'Main work', items: [
+        { name: 'Overhead press', sets: '3 x 8', description: 'Stand with the bar or dumbbells at shoulder height, brace the core, and press straight overhead until the arms lock out. Lower under control.' },
+        { name: 'Push-ups', sets: '3 x 12', description: 'Hands under shoulders, keep the body straight, lower until the chest nearly touches the floor, then push back up. Add a weight on your back if possible.' },
+        { name: 'Tricep dips', sets: '3 x 10-12', description: 'Use parallel bars or a bench, lower until the upper arms are parallel to the floor, then push back up. Add weight across the thighs if possible.' },
+        { name: 'Lateral raises', sets: '3 x 12', description: 'Hold dumbbells at your sides, lift them out to the sides until shoulder height, then lower slowly. Keep a slight bend in the elbows.' },
+        { name: 'Bent-over rear delt fly', sets: '3 x 12', description: 'Hinge at the hips, let dumbbells hang, and raise the arms out to the sides using the rear delts. Squeeze the shoulder blades.' },
+        { name: 'Weighted sit-ups', sets: '3 x 15-20', description: 'Hold a weight close to the chest, sit all the way up, then lower slowly. Keep feet anchored.' },
+        { name: 'Face pulls', sets: '3 x 15', description: 'Pull a band or rope toward your face with elbows high. Squeeze the upper back and keep the shoulders down.' },
+        { name: 'Plank', sets: '3 x 45-60 s', description: 'Rest on the forearms and toes, keep the body straight and the glutes tight. Hold without letting the hips sag.' }
+      ]},
       { title: 'Cool-down', items: ['Upper back and shoulder stretches', 'Neck mobility', 'Child\'s pose 60 s'] }
     ]
   },
@@ -180,6 +208,11 @@ const plan = [
     ]
   }
 ];
+
+const exerciseMap = {};
+plan.forEach(s => s.sections.forEach(sec => sec.items.forEach(item => {
+  if (item && item.name) exerciseMap[item.name] = item;
+})));
 
 const stretchGroups = [
   {
@@ -264,7 +297,10 @@ function renderDayDetails(s) {
     <div class="day-details">
       ${s.sections.map(sec => `
         <h4>${sec.title}</h4>
-        <ul>${sec.items.map(item => `<li>${item}</li>`).join('')}</ul>
+        <ul>${sec.items.map(item => {
+          if (typeof item === 'string') return `<li>${item}</li>`;
+          return `<li class="exercise-item" data-exercise="${item.name}"><strong>${item.name}</strong> <span class="small">(${item.sets})</span></li>`;
+        }).join('')}</ul>
       `).join('')}
     </div>
   `;
@@ -430,6 +466,27 @@ function generateICS() {
 document.getElementById('date').valueAsDate = new Date();
 document.getElementById('checkinForm').addEventListener('submit', renderRecommendation);
 document.getElementById('icsBtn').addEventListener('click', generateICS);
+
+document.getElementById('plan').addEventListener('click', (e) => {
+  const exEl = e.target.closest('.exercise-item');
+  if (!exEl) return;
+  e.stopPropagation();
+  const name = exEl.getAttribute('data-exercise');
+  const ex = exerciseMap[name];
+  const existing = exEl.querySelector('.exercise-detail');
+  if (existing) {
+    existing.remove();
+    return;
+  }
+  const detail = document.createElement('div');
+  detail.className = 'exercise-detail';
+  detail.innerHTML = `
+    <img src="${imageLink(ex.name)}" alt="${ex.name}">
+    <p>${ex.description}</p>
+    <p><a href="${youtubeLink(ex.name)}" target="_blank" rel="noopener">Find a YouTube demo for ${ex.name}</a></p>
+  `;
+  exEl.appendChild(detail);
+});
 
 renderPlan();
 renderStretches();
