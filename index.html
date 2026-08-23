@@ -50,7 +50,7 @@ button.secondary:hover { background: #545b62; }
 <body>
 <div class="container">
   <h1>Fitness Dashboard</h1>
-  <p class="small">3 cardio, 3 strength, daily stretching. Longer sessions on Friday, Saturday and Sunday. Tap a day for the full session.</p>
+  <p class="small">3 cardio, 3 strength, daily stretching. Strength on Mon, Wed, Fri so no two strength days are back-to-back. Saturday kept free for parkrun. Longer sessions on Friday, Saturday and Sunday. Tap a day for the full session.</p>
 
   <h2>Weekly Plan</h2>
   <div id="plan"></div>
@@ -113,8 +113,17 @@ button.secondary:hover { background: #545b62; }
 <script>
 const plan = [
   {
-    day: 'Monday', work: true, type: 'cardio', focus: 'Zone 2 easy run', duration: '35-45 min', tags: ['cardio'],
-    detail: 'Conversational pace. Build aerobic base and durability.',
+    day: 'Monday', work: true, type: 'strength', focus: 'Compound + back / biceps', duration: '60 min', tags: ['strength'],
+    detail: 'Deadlift, squat, row, bicep curls, single-leg RDL, weighted sit-ups.',
+    sections: [
+      { title: 'Warm-up', items: ['5 min easy bike, row or jog', 'Pull-ups 3 sets to near-failure', 'World\'s greatest stretch 5 each side', 'Hip circles and leg swings 10 each'] },
+      { title: 'Main work', items: ['Trap-bar deadlift 3 x 5', 'Back squat 3 x 5', 'Bent-over barbell row 3 x 6-8', 'Bicep curls 3 x 10', 'Single-leg RDL 3 x 8 each leg', 'Box step-ups 3 x 10 each leg', 'Weighted sit-ups 3 x 15-20', 'Side plank 3 x 30-45 s each side'] },
+      { title: 'Cool-down', items: ['Full body stretch', 'Hamstring and lower-back emphasis', 'Thoracic extension over roller'] }
+    ]
+  },
+  {
+    day: 'Tuesday', work: true, type: 'cardio', focus: 'Zone 2 easy run', duration: '35-45 min', tags: ['cardio'],
+    detail: 'Conversational pace. Build aerobic base and recovery.',
     sections: [
       { title: 'Warm-up', items: ['5 min easy walk/jog', 'Ankle rocks 20 each side', 'Leg swings front-to-back and side-to-side 10 each leg'] },
       { title: 'Main set', items: ['25-35 min at conversational pace', 'Heart rate in Zone 2', 'Relaxed shoulders, easy breathing'] },
@@ -122,16 +131,16 @@ const plan = [
     ]
   },
   {
-    day: 'Tuesday', work: true, type: 'strength', focus: 'Compound pull / posterior chain', duration: '50-60 min', tags: ['strength'],
-    detail: 'Deadlift, pull-ups, Bulgarian split squat, single-leg RDL, face pulls, plank.',
+    day: 'Wednesday', work: true, type: 'strength', focus: 'Running-specific lower body', duration: '60 min', tags: ['strength'],
+    detail: 'Squat, RDL, lunges, step-ups, calf raises, Copenhagen plank, dead bug.',
     sections: [
-      { title: 'Warm-up', items: ['5 min easy bike, row or jog', 'Pull-ups 2-3 sets to near-failure', 'Hip circles and leg swings 10 each', 'Glute bridge 2 x 10'] },
-      { title: 'Main work', items: ['Deadlift or trap-bar deadlift 3 x 5', 'Pull-ups or lat pulldown 3 x 6-8', 'Bulgarian split squat 3 x 8 each leg', 'Single-leg RDL 3 x 8 each leg', 'Bent-over dumbbell row 3 x 8-10', 'Face pulls / band pull-aparts 3 x 15', 'Pallof press 3 x 10 each side', 'Plank 3 x 45-60 s'] },
-      { title: 'Cool-down', items: ['Hamstring, glute and lower-back stretches', 'Neck and thoracic mobility', 'Child\'s pose 60 s'] }
+      { title: 'Warm-up', items: ['5 min easy jog', 'Leg swings, high knees, butt kicks', 'Ankle rocks + calf raises 2 x 15', 'Glute bridge 2 x 10'] },
+      { title: 'Main work', items: ['Back squat or front squat 3 x 5', 'Romanian deadlift 3 x 8', 'Walking lunges 3 x 10 each leg', 'Step-ups (weighted if possible) 3 x 10 each leg', 'Calf raises straight + bent knee 3 x 15-20', 'Copenhagen plank 3 x 20-30 s each side', 'Dead bug 3 x 8 each side', 'Bird-dog 3 x 8 each side'] },
+      { title: 'Cool-down', items: ['Calf, hamstring and hip flexor stretches', 'Foam roll calves if tight'] }
     ]
   },
   {
-    day: 'Wednesday', work: true, type: 'cardio', focus: 'Tempo or threshold', duration: '40-45 min', tags: ['cardio'],
+    day: 'Thursday', work: true, type: 'cardio', focus: 'Tempo or threshold', duration: '40-45 min', tags: ['cardio'],
     detail: '10 min warm-up, 15-20 min threshold, cool down. Rotate with intervals.',
     sections: [
       { title: 'Warm-up', items: ['10 min easy jog', '2-3 short strides', 'Dynamic leg swings'] },
@@ -140,21 +149,12 @@ const plan = [
     ]
   },
   {
-    day: 'Thursday', work: true, type: 'strength', focus: 'Running-specific strength', duration: '50-60 min', tags: ['strength'],
-    detail: 'Back squat, walking lunges, RDL, calf raises, step-ups, Copenhagen plank, dead bug.',
+    day: 'Friday', work: false, type: 'strength', focus: 'Push / shoulders / triceps', duration: '75 min', tags: ['strength'],
+    detail: 'Overhead press, push-ups, weighted dips, lateral raises, weighted sit-ups, face pulls.',
     sections: [
-      { title: 'Warm-up', items: ['5 min easy jog', 'Leg swings, high knees, butt kicks', 'Ankle rocks + calf raises 2 x 15', 'Sit-ups 2 x 15-20'] },
-      { title: 'Main work', items: ['Back squat or front squat 3 x 5', 'Walking lunges 3 x 10 each leg', 'Romanian deadlift 3 x 8', 'Calf raises straight + bent knee 3 x 15-20', 'Step-ups (weighted if possible) 3 x 10 each leg', 'Copenhagen plank 3 x 20-30 s each side', 'Dead bug 3 x 8 each side', 'Bird-dog 3 x 8 each side'] },
-      { title: 'Cool-down', items: ['Calf, hamstring and hip flexor stretches', 'Foam roll calves if tight'] }
-    ]
-  },
-  {
-    day: 'Friday', work: false, type: 'strength', focus: 'Full compound + running power', duration: '75-90 min', tags: ['strength'],
-    detail: 'Bench, overhead press, deadlift, squat, row, single-leg RDL, box step-ups, calf raises, core.',
-    sections: [
-      { title: 'Warm-up', items: ['10 min easy bike, row or jog', 'World\'s greatest stretch 5 each side', 'Pull-ups 3 sets to near-failure', 'Sit-ups 3 x 15-20', 'Band pull-aparts 2 x 15'] },
-      { title: 'Main work', items: ['Bench press or weighted push-ups 3 x 6-8', 'Overhead press 3 x 6-8', 'Trap-bar deadlift 3 x 5', 'Barbell or goblet squat 3 x 5', 'Bent-over barbell row 3 x 6-8', 'Single-leg RDL 3 x 8 each leg', 'Box step-ups 3 x 10 each leg', 'Calf raise complex (straight/bent knee) 3 x 15 each', 'Hanging leg raise or ab wheel 3 x 8-10', 'Side plank 3 x 30-45 s each side'] },
-      { title: 'Cool-down', items: ['Full body stretch with emphasis on hamstrings, back and neck', 'Thoracic extension over roller', 'Deep squat hold 60-90 s'] }
+      { title: 'Warm-up', items: ['5 min easy bike, row or jog', 'Shoulder dislocates with band 2 x 10', 'Arm circles 20 each direction', 'Scapular push-ups 2 x 10', 'Dead bugs 2 x 10'] },
+      { title: 'Main work', items: ['Overhead press 3 x 8', 'Push-ups (weighted if possible) 3 x 12', 'Tricep dips (weighted or bodyweight) 3 x 10-12', 'Lateral raises 3 x 12', 'Bent-over rear delt fly 3 x 12', 'Weighted sit-ups 3 x 15-20', 'Face pulls / band pull-aparts 3 x 15', 'Plank 3 x 45-60 s'] },
+      { title: 'Cool-down', items: ['Upper back and shoulder stretches', 'Neck mobility', 'Child\'s pose 60 s'] }
     ]
   },
   {
