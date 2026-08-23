@@ -209,10 +209,49 @@ const plan = [
   }
 ];
 
-const exerciseMap = {};
+const support = [
+  { name: '5 min easy bike, row or jog', description: 'Use a bike, rower or light jog to raise body temperature and increase blood flow before lifting.' },
+  { name: 'Pull-ups', description: 'Hang with palms away, pull the chest up to the bar, then lower under control. Stop before form breaks down.' },
+  { name: 'World\'s greatest stretch', description: 'Step into a lunge, place the elbow of the front leg inside the foot, then rotate and reach to the sky. Opens hips and thoracic spine.' },
+  { name: 'Hip circles and leg swings', description: 'Make large circles with one hip to open the joint, then swing the leg forward, back and side to side under control.' },
+  { name: 'Full body stretch', description: 'Move through the stretching guide, spending extra time on tight areas. Breathe slowly and relax.' },
+  { name: 'Hamstring and lower-back emphasis', description: 'Focus on hamstring, glute and lower-back stretches from the stretching guide.' },
+  { name: 'Thoracic extension over roller', description: 'Lie with a foam roller across the mid-back and gently arch backwards to open the upper back.' },
+  { name: '5 min easy walk/jog', description: 'Very easy walking or jogging to warm up before an easy run.' },
+  { name: 'Ankle rocks', description: 'In a split stance, gently rock the front knee forward over the toes while keeping the heel down. Improves ankle mobility.' },
+  { name: 'Leg swings', description: 'Stand near a wall and swing one leg forward/back and side to side in a controlled motion to warm the hips and hamstrings.' },
+  { name: '5 min easy walk', description: 'Slow walking after a run to bring the heart rate down.' },
+  { name: '5 min easy jog', description: 'Very easy jogging to warm up before a run or strength session.' },
+  { name: 'Glute bridge', description: 'Lie on your back with knees bent, lift the hips and squeeze the glutes. Activates the posterior chain before leg work.' },
+  { name: 'Ankle rocks + calf raises', description: 'Rock the ankle forward to improve dorsiflexion, then perform calf raises to warm the lower legs.' },
+  { name: 'Calf, hamstring and hip flexor stretches', description: 'Spend a few minutes on the calf, hamstring and hip flexor stretches in the stretching guide.' },
+  { name: 'Foam roll calves if tight', description: 'Roll slowly up and down the calves on a foam roller, pausing on tender spots.' },
+  { name: '10 min easy jog', description: 'Ten minutes of very easy jogging to prepare the body for a tempo session.' },
+  { name: '2-3 short strides', description: 'Run 60-80 m accelerations up to about 80% effort to wake up the legs before faster running.' },
+  { name: '5-10 min easy jog or walk', description: 'Easy jogging or walking to bring the heart rate down after a tempo run.' },
+  { name: 'Calf and hip flexor stretches', description: 'Use the stretching guide to target the calves and hip flexors after the run.' },
+  { name: 'Arm circles', description: 'Move the arms in large forward and backward circles to warm the shoulders.' },
+  { name: 'Scapular push-ups', description: 'In a plank, keep the arms straight and sink the shoulder blades together, then spread them apart. Activates the shoulder blades.' },
+  { name: 'Upper back and shoulder stretches', description: 'Spend time on the upper back and shoulder stretches in the stretching guide.' },
+  { name: 'Neck mobility', description: 'Gently move the neck through all ranges, then do the neck stretches in the stretching guide.' },
+  { name: '10-15 min easy jog', description: 'Fifteen minutes of easy jogging to prepare for a longer run or parkrun.' },
+  { name: 'Leg swings and 3-4 strides', description: 'Swing the legs to open the hips, then run a few short accelerations to prepare for faster running.' },
+  { name: 'Optional: a few short surges to race pace', description: 'Run a few 15-20 second pickups at roughly 5K pace to prime the legs before the race.' },
+  { name: '10-15 min easy jog or walk', description: 'Easy jogging or walking to cool down after a parkrun or long run.' },
+  { name: 'Full lower-body stretch', description: 'Move through the stretching guide focusing on quads, hamstrings, calves, hips and glutes.' },
+  { name: 'Foam roll if needed', description: 'Roll any tight muscles for a minute or two after the run.' },
+  { name: 'Foam roll full back, quads, IT band, calves, hamstrings', description: 'Slowly roll over the full body, pausing on tender spots and breathing. Spend about 10 minutes.' },
+  { name: 'Thoracic rotations', description: 'On all fours, place one hand behind the head and rotate the upper body open. Great for mid-back and shoulder mobility.' },
+  { name: 'Deep squat hold', description: 'Sit into a deep squat with feet flat and knees tracking outward. Use elbows to push knees out gently. Opens ankles, hips and lower back.' },
+  { name: 'Windshield wipers', description: 'Lie on your back, feet wider than shoulders and knees bent. Drop both knees to one side, then the other, to improve hip rotation.' }
+];
+
+const moveMap = {};
 plan.forEach(s => s.sections.forEach(sec => sec.items.forEach(item => {
-  if (item && item.name) exerciseMap[item.name] = item;
+  if (item && item.name) moveMap[item.name] = item;
 })));
+stretchGroups.forEach(g => g.exercises.forEach(ex => moveMap[ex.name] = ex));
+support.forEach(s => moveMap[s.name] = s);
 
 const stretchGroups = [
   {
@@ -293,13 +332,26 @@ function renderPlan() {
   });
 }
 
+function longestMoveKey(str) {
+  const keys = Object.keys(moveMap).sort((a, b) => b.length - a.length);
+  for (const k of keys) if (str.startsWith(k)) return k;
+  return null;
+}
+
 function renderDayDetails(s) {
   return `
     <div class="day-details">
       ${s.sections.map(sec => `
         <h4>${sec.title}</h4>
         <ul>${sec.items.map(item => {
-          if (typeof item === 'string') return `<li>${item}</li>`;
+          if (typeof item === 'string') {
+            const key = longestMoveKey(item);
+            if (key) {
+              const rest = item.slice(key.length).trim();
+              return `<li class="exercise-item" data-exercise="${key}">${key}${rest ? ' <span class="small">(' + rest + ')</span>' : ''}</li>`;
+            }
+            return `<li>${item}</li>`;
+          }
           return `<li class="exercise-item" data-exercise="${item.name}"><strong>${item.name}</strong> <span class="small">(${item.sets})</span></li>`;
         }).join('')}</ul>
       `).join('')}
@@ -473,7 +525,8 @@ document.getElementById('plan').addEventListener('click', (e) => {
   if (!exEl) return;
   e.stopPropagation();
   const name = exEl.getAttribute('data-exercise');
-  const ex = exerciseMap[name];
+  const ex = moveMap[name];
+  if (!ex) return;
   const existing = exEl.querySelector('.exercise-detail');
   if (existing) {
     existing.remove();
