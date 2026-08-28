@@ -48,52 +48,7 @@ button:hover { background: #0056b3; }
   <h2>Weekly Plan</h2>
   <div id="plan"></div>
 
-  <h2>Daily Check-in</h2>
-  <div class="checkin">
-    <form id="checkinForm">
-      <div class="row">
-        <label for="date">Date</label>
-        <input type="date" id="date" required>
-      </div>
-      <div class="row">
-        <label for="sleep">Sleep quality (5 = excellent)</label>
-        <select id="sleep" required><option value="">Select</option></select>
-      </div>
-      <div class="row">
-        <label for="fatigue">Fatigue (5 = fully recovered)</label>
-        <select id="fatigue" required><option value="">Select</option></select>
-      </div>
-      <div class="row">
-        <label for="soreness">Muscle soreness (5 = none)</label>
-        <select id="soreness" required><option value="">Select</option></select>
-      </div>
-      <div class="row">
-        <label for="back">Lower back / shoulders (5 = no pain)</label>
-        <select id="back" required><option value="">Select</option></select>
-      </div>
-      <div class="row">
-        <label for="hamstrings">Hips / hamstrings (5 = loose)</label>
-        <select id="hamstrings" required><option value="">Select</option></select>
-      </div>
-      <div class="row">
-        <label for="motivation">Motivation (5 = high)</label>
-        <select id="motivation" required><option value="">Select</option></select>
-      </div>
-      <div class="row">
-        <label for="notes">Notes</label>
-        <textarea id="notes" rows="2" placeholder="Bench felt heavy, left shoulder tight, new PB..."></textarea>
-      </div>
-      <button type="submit">Get recommendation</button>
-    </form>
-    <div id="recommendation" class="recommendation" style="display:none;"></div>
-  </div>
 
-  <h2>Calendar Reminders</h2>
-  <p class="small">Download a 12-week calendar file with all scheduled sessions. Open it on your phone to get notifications.</p>
-  <button id="icsBtn">Download .ics reminders</button>
-
-  <h2 class="history">Check-in History</h2>
-  <div id="history" class="history"></div>
 </div>
 
 <script>
@@ -214,126 +169,7 @@ function imageLink(name) {
   return `https://placehold.co/300x200/e0e0e0/222?text=${q}`;
 }
 
-function populateSelects() {
-  ['sleep', 'fatigue', 'soreness', 'back', 'hamstrings', 'motivation'].forEach(id => {
-    const sel = document.getElementById(id);
-    for (let i = 1; i <= 5; i++) {
-      const opt = document.createElement('option');
-      opt.value = i;
-      opt.textContent = `${i} ${i === 1 ? '(poor)' : i === 5 ? '(excellent)' : ''}`;
-      sel.appendChild(opt);
-    }
-  });
-}
 
-function getSessionForDate(dateStr) {
-  const d = new Date(dateStr);
-  const dayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()];
-  return plan.find(s => s.day === dayName);
-}
-
-function renderRecommendation(ev) {
-  ev.preventDefault();
-  const date = document.getElementById('date').value;
-  const sleep = +document.getElementById('sleep').value;
-  const fatigue = +document.getElementById('fatigue').value;
-  const soreness = +document.getElementById('soreness').value;
-  const back = +document.getElementById('back').value;
-  const hamstrings = +document.getElementById('hamstrings').value;
-  const motivation = +document.getElementById('motivation').value;
-  const notes = document.getElementById('notes').value.trim();
-
-  const scores = [sleep, fatigue, soreness, back, hamstrings, motivation];
-  const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-  const session = getSessionForDate(date);
-
-  let cls = 'good';
-  let title;
-  let text;
-
-  if (!session) {
-    title = 'Rest day';
-    text = 'No strength session planned today. Use the day for recovery, mobility or catching up on a missed session.';
-  } else {
-    title = 'Proceed as planned';
-    text = `Today is <strong>${session.day}: ${session.focus}</strong> (${session.duration}). Your readiness looks solid.`;
-    if (avg < 3.0) {
-      cls = 'rest';
-      title = 'Prioritise recovery';
-      text = `Your readiness is low. Swap <strong>${session.focus}</strong> for a light warm-up, mobility work or a rest day.`;
-    } else if (avg < 4.0) {
-      cls = 'caution';
-      title = 'Reduce intensity';
-      text = `Do an easier version of <strong>${session.focus}</strong>. Drop the weight or cut one set per exercise.`;
-    }
-    if (back < 3) text += ' Spend extra time on back and shoulder mobility before lifting.';
-    if (hamstrings < 3) text += ' Prioritise hip and hamstring warm-up before squat or hinge work.';
-  }
-
-  const rec = document.getElementById('recommendation');
-  rec.className = 'recommendation ' + cls;
-  rec.innerHTML = `<strong>${title}</strong><br>${text}`;
-  rec.style.display = 'block';
-
-  const checkins = JSON.parse(localStorage.getItem('fitness_checkins_crosby') || '[]');
-  checkins.push({ date, sleep, fatigue, soreness, back, hamstrings, motivation, notes, avg: avg.toFixed(2) });
-  checkins.sort((a, b) => new Date(b.date) - new Date(a.date));
-  localStorage.setItem('fitness_checkins_crosby', JSON.stringify(checkins));
-  renderHistory();
-}
-
-function renderHistory() {
-  const checkins = JSON.parse(localStorage.getItem('fitness_checkins_crosby') || '[]');
-  const container = document.getElementById('history');
-  if (!checkins.length) { container.innerHTML = '<p class="small">No check-ins yet.</p>'; return; }
-  const rows = checkins.slice(0, 14).map(c => {
-    const s = getSessionForDate(c.date);
-    return `<tr><td>${c.date}</td><td>${s ? s.day + ': ' + s.focus : 'Rest day'}</td><td>${c.avg}</td><td class="small">${c.notes || '-'}</td></tr>`;
-  }).join('');
-  container.innerHTML = `<table><thead><tr><th>Date</th><th>Planned</th><th>Readiness</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
-
-function pad2(n) { return n < 10 ? '0' + n : n; }
-function formatDate(d) { return `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}`; }
-function formatDateTime(d, hour, minute) {
-  return `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}T${pad2(hour)}${pad2(minute)}00`;
-}
-
-function generateICS() {
-  const startHour = 7;
-  const startMin = 0;
-  const durationMin = 75;
-  const weeks = 12;
-  const dayMap = { 'Monday':1, 'Tuesday':2, 'Wednesday':3, 'Thursday':4, 'Friday':5, 'Saturday':6, 'Sunday':0 };
-  let events = '';
-  const today = new Date();
-  today.setHours(0,0,0,0);
-
-  for (let w = 0; w < weeks; w++) {
-    plan.forEach(s => {
-      const base = new Date(today);
-      base.setDate(today.getDate() + (w * 7) + ((dayMap[s.day] - today.getDay() + 7) % 7));
-      const start = formatDateTime(base, startHour, startMin);
-      const end = new Date(base); end.setHours(startHour); end.setMinutes(startMin + durationMin);
-      const endStr = formatDateTime(end, end.getHours(), end.getMinutes());
-      const uid = `crosby-strength-${formatDate(base)}-${s.day.toLowerCase()}@crosbystrength`;
-      events += `BEGIN:VEVENT\r\nUID:${uid}\r\nDTSTART;TZID=Local:${start}\r\nDTEND;TZID=Local:${endStr}\r\nSUMMARY:${s.focus}\r\nDESCRIPTION:${s.detail}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Reminder\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
-    });
-  }
-
-  const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Crosby Strength Plan//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n${events}END:VCALENDAR\r\n`;
-  const blob = new Blob([ics], { type: 'text/calendar' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'crosby_strength_reminders.ics';
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-document.getElementById('date').valueAsDate = new Date();
-document.getElementById('checkinForm').addEventListener('submit', renderRecommendation);
-document.getElementById('icsBtn').addEventListener('click', generateICS);
 
 document.getElementById('plan').addEventListener('click', (e) => {
   const exEl = e.target.closest('.exercise-item');
@@ -358,8 +194,6 @@ document.getElementById('plan').addEventListener('click', (e) => {
 });
 
 renderPlan();
-populateSelects();
-renderHistory();
 </script>
 </body>
 </html>
