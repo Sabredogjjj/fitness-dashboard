@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crosby Strength Plan</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; margin: 0; padding: 1rem; background: #f4f4f4; color: #222; }
+.container { max-width: 800px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+h1, h2 { margin-top: 0; }
+h2 { margin-top: 1.8rem; border-bottom: 1px solid #eee; padding-bottom: 0.4rem; }
+h3 { margin: 0.6rem 0 0.3rem; font-size: 1rem; }
+h4 { margin: 0.5rem 0 0.2rem; font-size: 0.95rem; color: #444; }
+.day { border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; cursor: pointer; transition: border-color 0.15s; }
+.day:hover { border-color: #007bff; }
+.day.active { border-color: #007bff; box-shadow: 0 0 0 2px rgba(0,123,255,0.15); }
+.day-header { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.4rem; display: flex; justify-content: space-between; }
+.day-meta { color: #666; font-size: 0.9rem; }
+.tag { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; margin-right: 0.3rem; font-weight: 600; background: #ffe0b2; }
+.day-details { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid #eee; }
+.day-details ul { margin: 0.3rem 0 0.8rem; padding-left: 1.2rem; }
+.day-details li { margin-bottom: 0.3rem; }
+.day-details .exercise-item { padding: 0.6rem; border: 1px solid #eee; border-radius: 4px; margin: 0.4rem 0; cursor: pointer; }
+.day-details .exercise-item:hover { background: #f9f9f9; border-color: #ddd; }
+.exercise-detail { margin-top: 0.5rem; padding: 0.8rem; background: #f8f8f8; border-radius: 4px; }
+.exercise-detail img { width: 100%; max-width: 320px; height: auto; border-radius: 4px; display: block; margin-bottom: 0.6rem; }
+.checkin { padding: 1rem; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; }
+.row { margin-bottom: 0.8rem; }
+label { display: block; font-weight: 600; margin-bottom: 0.2rem; }
+select, input, textarea { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+button { background: #007bff; color: #fff; border: none; padding: 0.7rem 1.2rem; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+button:hover { background: #0056b3; }
+.recommendation { background: #fff3cd; border: 1px solid #ffeeba; padding: 1rem; border-radius: 4px; margin-top: 1rem; }
+.recommendation.good { background: #d1f7d1; border-color: #c3e6c3; }
+.recommendation.caution { background: #fff3cd; border-color: #ffeeba; }
+.recommendation.rest { background: #f8d7da; border-color: #f5c6cb; }
+.small { font-size: 0.85rem; color: #666; }
+.history table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+.history th, .history td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Crosby Strength Plan</h1>
+  <p class="small">3-day gym-based strength plan: Push / Legs / Pull. Core work included on every session. Tap a day or exercise for details.</p>
+
+  <h2>Weekly Plan</h2>
+  <div id="plan"></div>
+
+  <h2>Daily Check-in</h2>
+  <div class="checkin">
+    <form id="checkinForm">
+      <div class="row">
+        <label for="date">Date</label>
+        <input type="date" id="date" required>
+      </div>
+      <div class="row">
+        <label for="sleep">Sleep quality (5 = excellent)</label>
+        <select id="sleep" required><option value="">Select</option></select>
+      </div>
+      <div class="row">
+        <label for="fatigue">Fatigue (5 = fully recovered)</label>
+        <select id="fatigue" required><option value="">Select</option></select>
+      </div>
+      <div class="row">
+        <label for="soreness">Muscle soreness (5 = none)</label>
+        <select id="soreness" required><option value="">Select</option></select>
+      </div>
+      <div class="row">
+        <label for="back">Lower back / shoulders (5 = no pain)</label>
+        <select id="back" required><option value="">Select</option></select>
+      </div>
+      <div class="row">
+        <label for="hamstrings">Hips / hamstrings (5 = loose)</label>
+        <select id="hamstrings" required><option value="">Select</option></select>
+      </div>
+      <div class="row">
+        <label for="motivation">Motivation (5 = high)</label>
+        <select id="motivation" required><option value="">Select</option></select>
+      </div>
+      <div class="row">
+        <label for="notes">Notes</label>
+        <textarea id="notes" rows="2" placeholder="Bench felt heavy, left shoulder tight, new PB..."></textarea>
+      </div>
+      <button type="submit">Get recommendation</button>
+    </form>
+    <div id="recommendation" class="recommendation" style="display:none;"></div>
+  </div>
+
+  <h2>Calendar Reminders</h2>
+  <p class="small">Download a 12-week calendar file with all scheduled sessions. Open it on your phone to get notifications.</p>
+  <button id="icsBtn">Download .ics reminders</button>
+
+  <h2 class="history">Check-in History</h2>
+  <div id="history" class="history"></div>
+</div>
+
+<script>
+const plan = [
+  {
+    day: 'Monday', type: 'strength', focus: 'Push — chest, shoulders, triceps, core', duration: '60 min', tags: ['strength'],
+    detail: 'Bench press, overhead press, shoulder work, triceps and core.',
+    sections: [
+      { title: 'Warm-up', items: [
+        { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio and dynamic movements to raise body temperature and prepare the muscles and joints for lifting.' }
+      ]},
+      { title: 'Main work', items: [
+        { name: 'Barbell bench press', sets: '4 x 8-10', description: 'Lie on a flat bench, feet planted, lower the bar to the mid-chest, then press up and slightly back. Keep the shoulder blades squeezed together.' },
+        { name: 'Overhead press', sets: '3 x 8', description: 'Stand with the bar or dumbbells at shoulder height, brace the core, and press straight overhead until the arms lock out. Lower under control.' },
+        { name: 'Incline dumbbell press', sets: '3 x 10', description: 'Set a bench to 30-45 degrees, press dumbbells from upper-chest height, keeping elbows tucked at about 45 degrees.' },
+        { name: 'Dumbbell shoulder press', sets: '3 x 10', description: 'Sit or stand with dumbbells at shoulder height, press overhead until the arms lock out, then lower slowly.' },
+        { name: 'Lateral raise', sets: '3 x 12', description: 'Hold dumbbells at your sides, lift them out to the sides until shoulder height, then lower slowly. Keep a slight bend in the elbows.' },
+        { name: 'Tricep pushdown', sets: '3 x 12', description: 'Stand at a cable station, elbows tucked at your sides, push the bar down until the arms are straight, then return under control.' },
+        { name: 'Overhead tricep extension', sets: '3 x 12', description: 'Hold a dumbbell or cable overhead with both hands, lower behind the head by bending the elbows, then extend the arms.' },
+        { name: 'Cable crunch', sets: '3 x 12-15', description: 'Kneel facing a cable machine, hold a rope at the head, crunch the rib cage down towards the pelvis, then release slowly.' }
+      ]}
+    ]
+  },
+  {
+    day: 'Wednesday', type: 'strength', focus: 'Legs — quads, hamstrings, glutes, calves, core', duration: '60 min', tags: ['strength'],
+    detail: 'Squat, RDL, leg press, lunges and calf work.',
+    sections: [
+      { title: 'Warm-up', items: [
+        { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio and dynamic movements to raise body temperature and prepare the muscles and joints for lifting.' }
+      ]},
+      { title: 'Main work', items: [
+        { name: 'Back squat', sets: '4 x 6', description: 'Rest the bar across the upper back, brace the core, sit back and down to depth, then drive through the whole foot to stand tall.' },
+        { name: 'Romanian deadlift', sets: '3 x 8', description: 'Hold a bar or dumbbells, push the hips back with a slight knee bend, lower until the hamstrings stretch, then hinge back to standing.' },
+        { name: 'Leg press', sets: '3 x 10', description: 'Sit in the leg-press machine, lower the platform until the hips and knees are flexed, then press through the feet without locking the knees.' },
+        { name: 'Walking lunge', sets: '3 x 10 each leg', description: 'Step forward into a lunge, lightly touch the back knee, then drive through the front foot to stand and step into the next rep.' },
+        { name: 'Leg curl', sets: '3 x 12', description: 'Use the lying or seated hamstring curl machine, curl the heels towards the glutes, then lower under control.' },
+        { name: 'Leg extension', sets: '3 x 12', description: 'Use the quad extension machine, extend the knees until the legs are straight, then lower slowly without letting the weight slam.' },
+        { name: 'Calf raise', sets: '4 x 15', description: 'Rise up onto the balls of the feet, pause at the top, then lower slowly. Do straight-leg sets; optionally add bent-knee sets.' },
+        { name: 'Hanging leg raise', sets: '3 x 12', description: 'Hang from a pull-up bar, keep the legs straight or slightly bent, and raise them to hip height or higher using the lower abs.' }
+      ]}
+    ]
+  },
+  {
+    day: 'Friday', type: 'strength', focus: 'Pull — back, biceps, rear delts, core', duration: '60 min', tags: ['strength'],
+    detail: 'Deadlift, rows, pulldowns, curls and core stability.',
+    sections: [
+      { title: 'Warm-up', items: [
+        { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio and dynamic movements to raise body temperature and prepare the muscles and joints for lifting.' }
+      ]},
+      { title: 'Main work', items: [
+        { name: 'Deadlift', sets: '3 x 5', description: 'Stand with feet hip-width, grip the bar just outside the legs, keep a flat back and push the floor away to stand tall.' },
+        { name: 'Pull-up or lat pulldown', sets: '3 x 8', description: 'Pull the body or bar towards the upper chest, squeezing the shoulder blades down and back. Lower with control.' },
+        { name: 'Bent-over barbell row', sets: '3 x 8', description: 'Hinge at the hips, keep a flat back, and pull the bar to the lower ribs. Squeeze the shoulder blades together at the top.' },
+        { name: 'Seated cable row', sets: '3 x 10', description: 'Sit upright at a cable row station, pull the handle to the midsection, and squeeze the back without jerking.' },
+        { name: 'Face pull', sets: '3 x 15', description: 'Pull a rope or band towards the face with elbows high and wide, squeezing the rear delts and upper back.' },
+        { name: 'Barbell curl', sets: '3 x 10', description: 'Hold a barbell with palms up, curl towards the shoulders, squeeze the biceps, then lower under control. Keep elbows tucked.' },
+        { name: 'Hammer curl', sets: '3 x 10', description: 'Hold dumbbells with palms facing each other, curl towards the shoulders, and lower slowly.' },
+        { name: 'Ab wheel rollout', sets: '3 x 10', description: 'Kneel with an ab wheel, roll forward until the body is close to the floor, then pull back using the abs without arching the lower back.' }
+      ]}
+    ]
+  }
+];
+
+const moveMap = {};
+plan.forEach(s => s.sections.forEach(sec => sec.items.forEach(item => {
+  if (item && item.name) moveMap[item.name] = item;
+})));
+
+let activeDay = null;
+
+function renderPlan() {
+  const container = document.getElementById('plan');
+  container.innerHTML = plan.map((s, i) => {
+    const tags = s.tags.map(t => `<span class="tag">${t.toUpperCase()}</span>`).join('');
+    const details = activeDay === i ? renderDayDetails(s) : '';
+    const cls = activeDay === i ? 'day active' : 'day';
+    return `
+      <div class="${cls}" data-index="${i}">
+        <div class="day-header"><span>${s.day}</span><span class="day-meta">${s.duration}</span></div>
+        <div>${tags} <strong>${s.focus}</strong></div>
+        <p class="small">${s.detail}</p>
+        ${details}
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.day').forEach(el => {
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('.exercise-item')) return;
+      const idx = +el.getAttribute('data-index');
+      activeDay = activeDay === idx ? null : idx;
+      renderPlan();
+    });
+  });
+}
+
+function renderDayDetails(s) {
+  return `
+    <div class="day-details">
+      ${s.sections.map(sec => `
+        <h4>${sec.title}</h4>
+        <ul>${sec.items.map(item => {
+          if (typeof item === 'string') return `<li>${item}</li>`;
+          return `<li class="exercise-item" data-exercise="${item.name}"><strong>${item.name}</strong> <span class="small">(${item.sets})</span></li>`;
+        }).join('')}</ul>
+      `).join('')}
+    </div>
+  `;
+}
+
+function youtubeLink(name) {
+  const q = encodeURIComponent('how to do ' + name);
+  return `https://www.youtube.com/results?search_query=${q}`;
+}
+
+function imageLink(name) {
+  const q = encodeURIComponent(name);
+  return `https://placehold.co/300x200/e0e0e0/222?text=${q}`;
+}
+
+function populateSelects() {
+  ['sleep', 'fatigue', 'soreness', 'back', 'hamstrings', 'motivation'].forEach(id => {
+    const sel = document.getElementById(id);
+    for (let i = 1; i <= 5; i++) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = `${i} ${i === 1 ? '(poor)' : i === 5 ? '(excellent)' : ''}`;
+      sel.appendChild(opt);
+    }
+  });
+}
+
+function getSessionForDate(dateStr) {
+  const d = new Date(dateStr);
+  const dayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()];
+  return plan.find(s => s.day === dayName);
+}
+
+function renderRecommendation(ev) {
+  ev.preventDefault();
+  const date = document.getElementById('date').value;
+  const sleep = +document.getElementById('sleep').value;
+  const fatigue = +document.getElementById('fatigue').value;
+  const soreness = +document.getElementById('soreness').value;
+  const back = +document.getElementById('back').value;
+  const hamstrings = +document.getElementById('hamstrings').value;
+  const motivation = +document.getElementById('motivation').value;
+  const notes = document.getElementById('notes').value.trim();
+
+  const scores = [sleep, fatigue, soreness, back, hamstrings, motivation];
+  const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+  const session = getSessionForDate(date);
+
+  let cls = 'good';
+  let title;
+  let text;
+
+  if (!session) {
+    title = 'Rest day';
+    text = 'No strength session planned today. Use the day for recovery, mobility or catching up on a missed session.';
+  } else {
+    title = 'Proceed as planned';
+    text = `Today is <strong>${session.day}: ${session.focus}</strong> (${session.duration}). Your readiness looks solid.`;
+    if (avg < 3.0) {
+      cls = 'rest';
+      title = 'Prioritise recovery';
+      text = `Your readiness is low. Swap <strong>${session.focus}</strong> for a light warm-up, mobility work or a rest day.`;
+    } else if (avg < 4.0) {
+      cls = 'caution';
+      title = 'Reduce intensity';
+      text = `Do an easier version of <strong>${session.focus}</strong>. Drop the weight or cut one set per exercise.`;
+    }
+    if (back < 3) text += ' Spend extra time on back and shoulder mobility before lifting.';
+    if (hamstrings < 3) text += ' Prioritise hip and hamstring warm-up before squat or hinge work.';
+  }
+
+  const rec = document.getElementById('recommendation');
+  rec.className = 'recommendation ' + cls;
+  rec.innerHTML = `<strong>${title}</strong><br>${text}`;
+  rec.style.display = 'block';
+
+  const checkins = JSON.parse(localStorage.getItem('fitness_checkins_crosby') || '[]');
+  checkins.push({ date, sleep, fatigue, soreness, back, hamstrings, motivation, notes, avg: avg.toFixed(2) });
+  checkins.sort((a, b) => new Date(b.date) - new Date(a.date));
+  localStorage.setItem('fitness_checkins_crosby', JSON.stringify(checkins));
+  renderHistory();
+}
+
+function renderHistory() {
+  const checkins = JSON.parse(localStorage.getItem('fitness_checkins_crosby') || '[]');
+  const container = document.getElementById('history');
+  if (!checkins.length) { container.innerHTML = '<p class="small">No check-ins yet.</p>'; return; }
+  const rows = checkins.slice(0, 14).map(c => {
+    const s = getSessionForDate(c.date);
+    return `<tr><td>${c.date}</td><td>${s ? s.day + ': ' + s.focus : 'Rest day'}</td><td>${c.avg}</td><td class="small">${c.notes || '-'}</td></tr>`;
+  }).join('');
+  container.innerHTML = `<table><thead><tr><th>Date</th><th>Planned</th><th>Readiness</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function pad2(n) { return n < 10 ? '0' + n : n; }
+function formatDate(d) { return `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}`; }
+function formatDateTime(d, hour, minute) {
+  return `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}T${pad2(hour)}${pad2(minute)}00`;
+}
+
+function generateICS() {
+  const startHour = 7;
+  const startMin = 0;
+  const durationMin = 75;
+  const weeks = 12;
+  const dayMap = { 'Monday':1, 'Tuesday':2, 'Wednesday':3, 'Thursday':4, 'Friday':5, 'Saturday':6, 'Sunday':0 };
+  let events = '';
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  for (let w = 0; w < weeks; w++) {
+    plan.forEach(s => {
+      const base = new Date(today);
+      base.setDate(today.getDate() + (w * 7) + ((dayMap[s.day] - today.getDay() + 7) % 7));
+      const start = formatDateTime(base, startHour, startMin);
+      const end = new Date(base); end.setHours(startHour); end.setMinutes(startMin + durationMin);
+      const endStr = formatDateTime(end, end.getHours(), end.getMinutes());
+      const uid = `crosby-strength-${formatDate(base)}-${s.day.toLowerCase()}@crosbystrength`;
+      events += `BEGIN:VEVENT\r\nUID:${uid}\r\nDTSTART;TZID=Local:${start}\r\nDTEND;TZID=Local:${endStr}\r\nSUMMARY:${s.focus}\r\nDESCRIPTION:${s.detail}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Reminder\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
+    });
+  }
+
+  const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Crosby Strength Plan//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n${events}END:VCALENDAR\r\n`;
+  const blob = new Blob([ics], { type: 'text/calendar' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'crosby_strength_reminders.ics';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('date').valueAsDate = new Date();
+document.getElementById('checkinForm').addEventListener('submit', renderRecommendation);
+document.getElementById('icsBtn').addEventListener('click', generateICS);
+
+document.getElementById('plan').addEventListener('click', (e) => {
+  const exEl = e.target.closest('.exercise-item');
+  if (!exEl) return;
+  e.stopPropagation();
+  const name = exEl.getAttribute('data-exercise');
+  const ex = moveMap[name];
+  if (!ex) return;
+  const existing = exEl.querySelector('.exercise-detail');
+  if (existing) {
+    existing.remove();
+    return;
+  }
+  const detail = document.createElement('div');
+  detail.className = 'exercise-detail';
+  detail.innerHTML = `
+    <img src="${imageLink(ex.name)}" alt="${ex.name}">
+    <p>${ex.description}</p>
+    <p><a href="${youtubeLink(ex.name)}" target="_blank" rel="noopener">Find a YouTube demo for ${ex.name}</a></p>
+  `;
+  exEl.appendChild(detail);
+});
+
+renderPlan();
+populateSelects();
+renderHistory();
+</script>
+</body>
+</html>
