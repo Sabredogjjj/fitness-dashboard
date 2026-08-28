@@ -1,18 +1,24 @@
-Crosby Strength Plan — 3-day Push / Legs / Pull split
+Crosby Strength Plan — Week A / Week B
 Location: Crosby Leisure Centre gym
 Goal: strength and muscle gain
 No cardio, no diet section
 
 ============================================================
-WEEKLY SCHEDULE
+WEEKLY SCHEDULE (alternate each week)
 ============================================================
 
-Monday    | Push  | Chest, shoulders, triceps, core | ~60 min
-Wednesday | Legs  | Quads, hamstrings, glutes, calves, core | ~60 min
-Friday    | Pull  | Back, biceps, rear delts, core | ~60 min
+Week A:
+Monday    | Push  | Chest, shoulders, triceps, core
+Wednesday | Legs  | Quads, hamstrings, glutes, calves, core
+Friday    | Pull  | Back, biceps, rear delts, core
+
+Week B:
+Monday    | Push  | Chest, shoulders, triceps, core
+Wednesday | Legs  | Quads, hamstrings, glutes, calves, core
+Friday    | Pull  | Back, biceps, rear delts, core
 
 ============================================================
-MONDAY — PUSH
+WEEK A — MONDAY PUSH
 ============================================================
 
 Warm-up
@@ -29,7 +35,7 @@ Main work
 - Cable crunch                        3 x 12-15
 
 ============================================================
-WEDNESDAY — LEGS
+WEEK A — WEDNESDAY LEGS
 ============================================================
 
 Warm-up
@@ -46,7 +52,7 @@ Main work
 - Hanging leg raise                   3 x 12
 
 ============================================================
-FRIDAY — PULL
+WEEK A — FRIDAY PULL
 ============================================================
 
 Warm-up
@@ -61,3 +67,54 @@ Main work
 - Barbell curl                        3 x 10
 - Hammer curl                         3 x 10
 - Ab wheel rollout                    3 x 10
+
+============================================================
+WEEK B — MONDAY PUSH
+============================================================
+
+Warm-up
+- General warm-up                       5-10 min
+
+Main work
+- Dumbbell bench press                4 x 8-10
+- Arnold press                        3 x 10
+- Decline push-up                     3 x 12
+- Cable crossover                     3 x 12
+- Upright row                         3 x 10
+- Skullcrusher                        3 x 10
+- Close-grip bench press              3 x 8
+- Hanging leg raise                   3 x 12
+
+============================================================
+WEEK B — WEDNESDAY LEGS
+============================================================
+
+Warm-up
+- General warm-up                       5-10 min
+
+Main work
+- Front squat                         4 x 6
+- Hip thrust                          3 x 10
+- Bulgarian split squat               3 x 10 each leg
+- Leg press                           3 x 12
+- Seated leg curl                     3 x 12
+- Romanian deadlift                   3 x 8
+- Standing calf raise                 4 x 15
+- Cable crunch                        3 x 12-15
+
+============================================================
+WEEK B — FRIDAY PULL
+============================================================
+
+Warm-up
+- General warm-up                       5-10 min
+
+Main work
+- Rack pull                           3 x 5
+- Chin-up                             3 x 8
+- Chest-supported row                 3 x 10
+- Single-arm dumbbell row             3 x 10 each arm
+- Reverse fly                         3 x 15
+- Incline dumbbell curl               3 x 10
+- Preacher curl                       3 x 10
+- Plank                               3 x 45-60 s
