@@ -10,7 +10,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
 .container { max-width: 800px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
 h1, h2 { margin-top: 0; }
 h2 { margin-top: 1.8rem; border-bottom: 1px solid #eee; padding-bottom: 0.4rem; }
-.day { border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+h3 { margin: 0.6rem 0 0.3rem; font-size: 1rem; }
+h4 { margin: 0.5rem 0 0.2rem; font-size: 0.95rem; color: #444; }
+.day { border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; cursor: pointer; transition: border-color 0.15s; }
+.day:hover { border-color: #007bff; }
+.day.active { border-color: #007bff; box-shadow: 0 0 0 2px rgba(0,123,255,0.15); }
 .day-off { background: #f0f7ff; }
 .day-header { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.4rem; display: flex; justify-content: space-between; }
 .day-meta { color: #666; font-size: 0.9rem; }
@@ -18,12 +22,21 @@ h2 { margin-top: 1.8rem; border-bottom: 1px solid #eee; padding-bottom: 0.4rem; 
 .tag-cardio { background: #d1f7d1; }
 .tag-strength { background: #ffe0b2; }
 .tag-stretch { background: #e1d4f7; }
+.day-details { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid #eee; }
+.day-details ul { margin: 0.3rem 0 0.8rem; padding-left: 1.2rem; }
+.day-details li { margin-bottom: 0.3rem; }
+.day-details .exercise-item { padding: 0.6rem; border: 1px solid #eee; border-radius: 4px; margin: 0.4rem 0; cursor: pointer; }
+.day-details .exercise-item:hover { background: #f9f9f9; border-color: #ddd; }
+.exercise-detail, .stretch-detail { margin-top: 0.5rem; padding: 0.8rem; background: #f8f8f8; border-radius: 4px; }
+.exercise-detail img, .stretch-detail img { width: 100%; max-width: 320px; height: auto; border-radius: 4px; display: block; margin-bottom: 0.6rem; }
 .checkin { padding: 1rem; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; }
 .row { margin-bottom: 0.8rem; }
 label { display: block; font-weight: 600; margin-bottom: 0.2rem; }
 select, input, textarea { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
 button { background: #007bff; color: #fff; border: none; padding: 0.7rem 1.2rem; border-radius: 4px; cursor: pointer; font-size: 1rem; }
 button:hover { background: #0056b3; }
+button.secondary { background: #6c757d; }
+button.secondary:hover { background: #545b62; }
 .recommendation { background: #fff3cd; border: 1px solid #ffeeba; padding: 1rem; border-radius: 4px; margin-top: 1rem; }
 .recommendation.good { background: #d1f7d1; border-color: #c3e6c3; }
 .recommendation.caution { background: #fff3cd; border-color: #ffeeba; }
@@ -32,12 +45,16 @@ button:hover { background: #0056b3; }
 .history table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
 .history th, .history td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd; font-size: 0.9rem; }
 .section { margin-top: 1.5rem; padding: 1rem; border: 1px solid #ddd; border-radius: 6px; }
+.stretch-group { margin-bottom: 1.2rem; }
+.stretch-group h3 { border-bottom: 1px solid #eee; padding-bottom: 0.3rem; }
+.stretch-item { padding: 0.6rem; border: 1px solid #eee; border-radius: 4px; margin: 0.4rem 0; cursor: pointer; }
+.stretch-item:hover { background: #f9f9f9; border-color: #ddd; }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>Fitness Dashboard</h1>
-  <p class="small">3 cardio, 3 strength, daily stretching. Longer sessions on Friday, Saturday and Sunday.</p>
+  <p class="small">3 cardio, 3 strength, daily stretching. Strength on Mon, Wed, Fri. Saturday kept free for parkrun. Longer sessions on Friday, Saturday and Sunday. Tap a day, stretch or exercise for details.</p>
 
   <h2>Weekly Plan</h2>
   <div id="plan"></div>
@@ -90,37 +107,303 @@ button:hover { background: #0056b3; }
   <div id="history" class="history"></div>
 
   <div class="section">
-    <h2>Daily Stretching</h2>
-    <p><strong>Neck / back:</strong> chin tucks, upper trap stretch, thoracic extension, cat-cow, child's pose.</p>
-    <p><strong>Hamstrings:</strong> leg swings, standing hamstring stretch, seated fold, supine strap stretch.</p>
-    <p><strong>Hips / glutes:</strong> 90/90, pigeon, couch stretch, wall calf stretch.</p>
-    <p>Sunday is the long 30-45 minute mobility session.</p>
+    <h2>Stretching Guide</h2>
+    <p class="small">Tap any exercise to see a description and a YouTube search. Images are placeholders. Longer versions on Sunday.</p>
+    <div id="stretchContent"></div>
   </div>
 </div>
 
 <script>
 const plan = [
-  { day: 'Monday', work: true, type: 'cardio', focus: 'Zone 2 easy run', duration: '35-45 min', tags: ['cardio'], detail: 'Conversational pace. Build aerobic base and durability.' },
-  { day: 'Tuesday', work: true, type: 'strength', focus: 'Compound pull / posterior chain', duration: '50-60 min', tags: ['strength'], detail: 'Deadlift, pull-ups, Bulgarian split squat, single-leg RDL, face pulls, plank.' },
-  { day: 'Wednesday', work: true, type: 'cardio', focus: 'Tempo or threshold', duration: '40-45 min', tags: ['cardio'], detail: '10 min warm-up, 15-20 min threshold, cool down. Rotate with intervals.' },
-  { day: 'Thursday', work: true, type: 'strength', focus: 'Running-specific strength', duration: '50-60 min', tags: ['strength'], detail: 'Back squat, walking lunges, RDL, calf raises, step-ups, Copenhagen plank, dead bug.' },
-  { day: 'Friday', work: false, type: 'strength', focus: 'Full compound + running power', duration: '75-90 min', tags: ['strength'], detail: 'Bench, overhead press, deadlift, squat, row, single-leg RDL, box step-ups, calf raises, core.' },
-  { day: 'Saturday', work: false, type: 'cardio', focus: 'Parkrun, threshold or long run', duration: '60-75 min', tags: ['cardio'], detail: 'Parkrun 5K, 8-10 km threshold, or 60-75 min easy long run. Rotate weekly.' },
-  { day: 'Sunday', work: false, type: 'stretch', focus: 'Long mobility / stretching', duration: '30-45 min', tags: ['stretch'], detail: 'Foam rolling, neck/back, hamstrings, deep squat, thoracic rotations, shoulders.' }
+  {
+    day: 'Monday', work: true, type: 'strength', focus: 'Compound + back / biceps', duration: '60 min', tags: ['strength'],
+    detail: 'Deadlift, squat, row, bicep curls, single-leg RDL, weighted sit-ups.',
+    sections: [
+      { title: 'Warm-up', items: ['5 min easy bike, row or jog', 'Pull-ups 3 sets to near-failure', 'World\'s greatest stretch 5 each side', 'Hip circles and leg swings 10 each'] },
+      { title: 'Main work', items: [
+        { name: 'Trap-bar deadlift', sets: '3 x 5', description: 'Stand inside a trap-bar, grip the handles, keep the chest up and sit the hips back. Drive through the floor to stand tall. Lower back and glute friendly.' },
+        { name: 'Back squat', sets: '3 x 5', description: 'Rest the bar across the upper back, brace your core, sit back and down to depth, then drive through the whole foot to stand.' },
+        { name: 'Bent-over barbell row', sets: '3 x 6-8', description: 'Hinge at the hips, keep a flat back, and pull the bar to the lower ribs. Squeeze the shoulder blades together at the top.' },
+        { name: 'Bicep curls', sets: '3 x 10', description: 'Hold dumbbells or a barbell with palms up, curl toward the shoulders, then lower under control. Keep elbows tucked at your sides.' },
+        { name: 'Single-leg RDL', sets: '3 x 8 each leg', description: 'Hold a weight in one hand, balance on the opposite leg, hinge forward with a straight back, and feel the stretch in the hamstring. Stand tall to finish.' },
+        { name: 'Box step-ups', sets: '3 x 10 each leg', description: 'Step onto a sturdy box, driving through the heel. Stand tall at the top, then lower with control. Great for running leg drive.' },
+        { name: 'Weighted sit-ups', sets: '3 x 15-20', description: 'Hold a weight plate or dumbbell close to the chest, sit all the way up, then lower slowly. Keep feet anchored.' },
+        { name: 'Side plank', sets: '3 x 30-45 s each side', description: 'Balance on one forearm and the side of the foot, lift the hips so the body is straight. Hold without letting the hips sag.' }
+      ]},
+      { title: 'Cool-down', items: ['Full body stretch', 'Hamstring and lower-back emphasis', 'Thoracic extension over roller'] }
+    ]
+  },
+  {
+    day: 'Tuesday', work: true, type: 'cardio', focus: 'Zone 2 easy run', duration: '35-45 min', tags: ['cardio'],
+    detail: 'Conversational pace. Build aerobic base and recovery.',
+    sections: [
+      { title: 'Warm-up', items: ['5 min easy walk/jog', 'Ankle rocks 20 each side', 'Leg swings front-to-back and side-to-side 10 each leg'] },
+      { title: 'Main set', items: ['25-35 min at conversational pace', 'Heart rate in Zone 2', 'Relaxed shoulders, easy breathing'] },
+      { title: 'Cool-down', items: ['5 min easy walk', 'Standing hamstring stretch 30 s each leg', 'Wall calf stretch 30 s each leg'] }
+    ]
+  },
+  {
+    day: 'Wednesday', work: true, type: 'strength', focus: 'Running-specific lower body', duration: '60 min', tags: ['strength'],
+    detail: 'Squat, RDL, lunges, step-ups, calf raises, Copenhagen plank, dead bug.',
+    sections: [
+      { title: 'Warm-up', items: ['5 min easy jog', 'Leg swings, high knees, butt kicks', 'Ankle rocks + calf raises 2 x 15', 'Glute bridge 2 x 10'] },
+      { title: 'Main work', items: [
+        { name: 'Back squat or front squat', sets: '3 x 5', description: 'Sit back and down between the legs, drive through the feet and stand tall. Front squat keeps the torso more upright if lower-back is sensitive.' },
+        { name: 'Romanian deadlift', sets: '3 x 8', description: 'Hold a bar or dumbbells, push the hips back with a slight knee bend, lower until the hamstrings stretch, then hinge back to standing.' },
+        { name: 'Walking lunges', sets: '3 x 10 each leg', description: 'Step forward into a lunge, lightly touch the back knee, then drive through the front foot to stand and step into the next rep.' },
+        { name: 'Step-ups', sets: '3 x 10 each leg', description: 'Step onto a box, fully extend the hip and knee at the top, then lower under control. Add weight if balance is solid.' },
+        { name: 'Calf raises straight + bent knee', sets: '3 x 15-20', description: 'Rise up onto the toes with knees straight, then repeat with knees slightly bent. This hits both the gastrocnemius and soleus.' },
+        { name: 'Copenhagen plank', sets: '3 x 20-30 s each side', description: 'Lie on one side with the top foot supported on a bench, lift the hips off the floor. Builds the inner thigh and groin for running stability.' },
+        { name: 'Dead bug', sets: '3 x 8 each side', description: 'Lie on your back, extend the opposite arm and leg while keeping the lower back flat. Alternate sides slowly.' },
+        { name: 'Bird-dog', sets: '3 x 8 each side', description: 'On all fours, extend the opposite arm and leg, hold briefly, then switch. Keeps the spine stable and strengthens the core.' }
+      ]},
+      { title: 'Cool-down', items: ['Calf, hamstring and hip flexor stretches', 'Foam roll calves if tight'] }
+    ]
+  },
+  {
+    day: 'Thursday', work: true, type: 'cardio', focus: 'Tempo or threshold', duration: '40-45 min', tags: ['cardio'],
+    detail: '10 min warm-up, 15-20 min threshold, cool down. Rotate with intervals.',
+    sections: [
+      { title: 'Warm-up', items: ['10 min easy jog', '2-3 short strides', 'Dynamic leg swings'] },
+      { title: 'Main set (pick one)', items: ['Option A: 15-20 min continuous at threshold pace (~7:10-7:20/mile)', 'Option B: 4-6 x 3 min @ threshold with 90 s easy recovery', 'Keep effort sustainable and controlled'] },
+      { title: 'Cool-down', items: ['5-10 min easy jog or walk', 'Calf and hip flexor stretches'] }
+    ]
+  },
+  {
+    day: 'Friday', work: false, type: 'strength', focus: 'Push / shoulders / triceps', duration: '75 min', tags: ['strength'],
+    detail: 'Overhead press, push-ups, weighted dips, lateral raises, weighted sit-ups, face pulls.',
+    sections: [
+      { title: 'Warm-up', items: ['5 min easy bike, row or jog', 'Shoulder dislocates with band 2 x 10', 'Arm circles 20 each direction', 'Scapular push-ups 2 x 10', 'Dead bugs 2 x 10'] },
+      { title: 'Main work', items: [
+        { name: 'Overhead press', sets: '3 x 8', description: 'Stand with the bar or dumbbells at shoulder height, brace the core, and press straight overhead until the arms lock out. Lower under control.' },
+        { name: 'Push-ups', sets: '3 x 12', description: 'Hands under shoulders, keep the body straight, lower until the chest nearly touches the floor, then push back up. Add a weight on your back if possible.' },
+        { name: 'Tricep dips', sets: '3 x 10-12', description: 'Use parallel bars or a bench, lower until the upper arms are parallel to the floor, then push back up. Add weight across the thighs if possible.' },
+        { name: 'Lateral raises', sets: '3 x 12', description: 'Hold dumbbells at your sides, lift them out to the sides until shoulder height, then lower slowly. Keep a slight bend in the elbows.' },
+        { name: 'Bent-over rear delt fly', sets: '3 x 12', description: 'Hinge at the hips, let dumbbells hang, and raise the arms out to the sides using the rear delts. Squeeze the shoulder blades.' },
+        { name: 'Weighted sit-ups', sets: '3 x 15-20', description: 'Hold a weight close to the chest, sit all the way up, then lower slowly. Keep feet anchored.' },
+        { name: 'Face pulls', sets: '3 x 15', description: 'Pull a band or rope toward your face with elbows high. Squeeze the upper back and keep the shoulders down.' },
+        { name: 'Plank', sets: '3 x 45-60 s', description: 'Rest on the forearms and toes, keep the body straight and the glutes tight. Hold without letting the hips sag.' }
+      ]},
+      { title: 'Cool-down', items: ['Upper back and shoulder stretches', 'Neck mobility', 'Child\'s pose 60 s'] }
+    ]
+  },
+  {
+    day: 'Saturday', work: false, type: 'cardio', focus: 'Parkrun, threshold or long run', duration: '60-75 min', tags: ['cardio'],
+    detail: 'Parkrun 5K, 8-10 km threshold, or 60-75 min easy long run. Rotate weekly.',
+    sections: [
+      { title: 'Warm-up', items: ['10-15 min easy jog', 'Leg swings and 3-4 strides', 'Optional: a few short surges to race pace'] },
+      { title: 'Main set (rotate weekly)', items: ['Option A: Parkrun 5K race + 15-20 min warm-up/cool-down', 'Option B: 8-10 km threshold run', 'Option C: 60-75 min easy long run', 'Option D: 30 min easy + 20 min tempo + 15 min cool-down'] },
+      { title: 'Cool-down', items: ['10-15 min easy jog or walk', 'Full lower-body stretch', 'Foam roll if needed'] }
+    ]
+  },
+  {
+    day: 'Sunday', work: false, type: 'stretch', focus: 'Long mobility / stretching', duration: '30-45 min', tags: ['stretch'],
+    detail: 'Foam rolling, neck/back, hamstrings, deep squat, thoracic rotations, shoulders.',
+    sections: [
+      { title: 'Soft tissue', items: ['Foam roll full back, quads, IT band, calves, hamstrings 10 min'] },
+      { title: 'Neck / upper back', items: ['Chin tucks 2 x 10', 'Upper trapezius stretch 30 s each', 'Levator scapulae stretch 30 s each', 'Thoracic extension over roller 60 s', 'Cat-cow 10 reps', 'Child\'s pose 60 s'] },
+      { title: 'Hamstrings / posterior chain', items: ['Dynamic leg swings 10 each', 'Standing hamstring stretch 30 s each', 'Seated forward fold 60 s', 'Supine hamstring strap stretch 60 s each leg'] },
+      { title: 'Hips / glutes / calves', items: ['90/90 hip stretch 60 s each', 'Pigeon pose 60 s each', 'Couch stretch 30 s each', 'Wall calf stretch 30 s each, knee straight and bent'] },
+      { title: 'Extra mobility', items: ['Thoracic rotations 10 each side', 'Shoulder dislocates with band 2 x 10', 'Deep squat hold 2 min', 'Windshield wipers 10 each side'] }
+    ]
+  }
 ];
+
+const support = [
+  { name: '5 min easy bike, row or jog', description: 'Use a bike, rower or light jog to raise body temperature and increase blood flow before lifting.' },
+  { name: 'Pull-ups', description: 'Hang with palms away, pull the chest up to the bar, then lower under control. Stop before form breaks down.' },
+  { name: 'World\'s greatest stretch', description: 'Step into a lunge, place the elbow of the front leg inside the foot, then rotate and reach to the sky. Opens hips and thoracic spine.' },
+  { name: 'Hip circles and leg swings', description: 'Make large circles with one hip to open the joint, then swing the leg forward, back and side to side under control.' },
+  { name: 'Full body stretch', description: 'Move through the stretching guide, spending extra time on tight areas. Breathe slowly and relax.' },
+  { name: 'Hamstring and lower-back emphasis', description: 'Focus on hamstring, glute and lower-back stretches from the stretching guide.' },
+  { name: 'Thoracic extension over roller', description: 'Lie with a foam roller across the mid-back and gently arch backwards to open the upper back.' },
+  { name: '5 min easy walk/jog', description: 'Very easy walking or jogging to warm up before an easy run.' },
+  { name: 'Ankle rocks', description: 'In a split stance, gently rock the front knee forward over the toes while keeping the heel down. Improves ankle mobility.' },
+  { name: 'Leg swings', description: 'Stand near a wall and swing one leg forward/back and side to side in a controlled motion to warm the hips and hamstrings.' },
+  { name: '5 min easy walk', description: 'Slow walking after a run to bring the heart rate down.' },
+  { name: '5 min easy jog', description: 'Very easy jogging to warm up before a run or strength session.' },
+  { name: 'Glute bridge', description: 'Lie on your back with knees bent, lift the hips and squeeze the glutes. Activates the posterior chain before leg work.' },
+  { name: 'Ankle rocks + calf raises', description: 'Rock the ankle forward to improve dorsiflexion, then perform calf raises to warm the lower legs.' },
+  { name: 'Calf, hamstring and hip flexor stretches', description: 'Spend a few minutes on the calf, hamstring and hip flexor stretches in the stretching guide.' },
+  { name: 'Foam roll calves if tight', description: 'Roll slowly up and down the calves on a foam roller, pausing on tender spots.' },
+  { name: '10 min easy jog', description: 'Ten minutes of very easy jogging to prepare the body for a tempo session.' },
+  { name: '2-3 short strides', description: 'Run 60-80 m accelerations up to about 80% effort to wake up the legs before faster running.' },
+  { name: '5-10 min easy jog or walk', description: 'Easy jogging or walking to bring the heart rate down after a tempo run.' },
+  { name: 'Calf and hip flexor stretches', description: 'Use the stretching guide to target the calves and hip flexors after the run.' },
+  { name: 'Arm circles', description: 'Move the arms in large forward and backward circles to warm the shoulders.' },
+  { name: 'Scapular push-ups', description: 'In a plank, keep the arms straight and sink the shoulder blades together, then spread them apart. Activates the shoulder blades.' },
+  { name: 'Upper back and shoulder stretches', description: 'Spend time on the upper back and shoulder stretches in the stretching guide.' },
+  { name: 'Neck mobility', description: 'Gently move the neck through all ranges, then do the neck stretches in the stretching guide.' },
+  { name: '10-15 min easy jog', description: 'Fifteen minutes of easy jogging to prepare for a longer run or parkrun.' },
+  { name: 'Leg swings and 3-4 strides', description: 'Swing the legs to open the hips, then run a few short accelerations to prepare for faster running.' },
+  { name: 'Optional: a few short surges to race pace', description: 'Run a few 15-20 second pickups at roughly 5K pace to prime the legs before the race.' },
+  { name: '10-15 min easy jog or walk', description: 'Easy jogging or walking to cool down after a parkrun or long run.' },
+  { name: 'Full lower-body stretch', description: 'Move through the stretching guide focusing on quads, hamstrings, calves, hips and glutes.' },
+  { name: 'Foam roll if needed', description: 'Roll any tight muscles for a minute or two after the run.' },
+  { name: 'Foam roll full back, quads, IT band, calves, hamstrings', description: 'Slowly roll over the full body, pausing on tender spots and breathing. Spend about 10 minutes.' },
+  { name: 'Thoracic rotations', description: 'On all fours, place one hand behind the head and rotate the upper body open. Great for mid-back and shoulder mobility.' },
+  { name: 'Deep squat hold', description: 'Sit into a deep squat with feet flat and knees tracking outward. Use elbows to push knees out gently. Opens ankles, hips and lower back.' },
+  { name: 'Windshield wipers', description: 'Lie on your back, feet wider than shoulders and knees bent. Drop both knees to one side, then the other, to improve hip rotation.' }
+];
+
+
+const stretchGroups = [
+  {
+    name: 'Neck / upper back (daily)',
+    exercises: [
+      { name: 'Chin tucks', description: 'Draw your chin straight back to create a double chin, hold 3-5 seconds, then relax. Helps fix forward head posture and reduce neck pain.', duration: '2 x 10' },
+      { name: 'Upper trapezius stretch', description: 'Tilt your head to one side and gently pull with the same-side hand to lengthen the side of the neck. Keep the other shoulder relaxed.', duration: '30 s each side' },
+      { name: 'Levator scapulae stretch', description: 'Turn your head 45 degrees to one side, tuck the chin slightly, then pull the head down with the hand to stretch the back of the neck.', duration: '30 s each side' },
+      { name: 'Thoracic extension over foam roller', description: 'Lie with a foam roller across your mid-back, support your head, and gently arch backwards over the roller to open the upper back.', duration: '60 s' },
+      { name: 'Cat-cow', description: 'On all fours, round your spine up to the ceiling (cat), then slowly arch your back and lift your chest (cow). Mobilises the whole spine.', duration: '10 reps' },
+      { name: 'Child\'s pose', description: 'Kneel, sit back on your heels and reach your arms forward, resting your forehead on the floor. Gently stretches the back and shoulders.', duration: '60 s' }
+    ]
+  },
+  {
+    name: 'Hamstrings / posterior (daily)',
+    exercises: [
+      { name: 'Dynamic leg swings', description: 'Stand near a wall for balance and swing one leg forward and back, then side to side, in a controlled motion to warm the hips and hamstrings.', duration: '10 each leg' },
+      { name: 'Standing hamstring stretch', description: 'Place one heel on a low step or stool, keep the leg straight, and hinge at the hips until you feel a stretch in the back of the thigh.', duration: '30 s each leg' },
+      { name: 'Seated forward fold', description: 'Sit with both legs straight out, hinge at the hips and reach your hands toward your feet without rounding the back excessively.', duration: '60 s' },
+      { name: 'Supine hamstring strap stretch', description: 'Lie on your back, loop a strap or belt around the ball of one foot, and gently pull the leg straight up toward the ceiling.', duration: '60 s each leg' }
+    ]
+  },
+  {
+    name: 'Hips / glutes / calves (daily)',
+    exercises: [
+      { name: '90/90 hip stretch', description: 'Sit with both legs bent at 90 degrees, front leg out to the side and back leg behind. Lean forward over the front leg to open the hip.', duration: '60 s each side' },
+      { name: 'Pigeon pose', description: 'From a plank, bring one knee forward behind the wrist and extend the other leg back. Fold over the front leg to stretch the glute.', duration: '60 s each side' },
+      { name: 'Couch stretch', description: 'Kneel with one shin against a wall or couch and the other foot flat on the floor. Push the hips forward to stretch the hip flexor.', duration: '30 s each side' },
+      { name: 'Wall calf stretch', description: 'Stand facing a wall, one leg straight behind with the heel down, lean forward. Repeat with the back knee slightly bent to hit lower calf.', duration: '30 s each side, straight and bent knee' }
+    ]
+  },
+  {
+    name: 'Back / neck pain support (daily)',
+    exercises: [
+      { name: 'Face pulls', description: 'Pull a band or cable toward your face with elbows high and wide. Squeeze the shoulder blades together to strengthen upper-back posture.', duration: '3 x 15' },
+      { name: 'Dead bugs', description: 'Lie on your back with arms and legs in the air. Slowly lower the opposite arm and leg while keeping your lower back pressed to the floor.', duration: '3 x 8 each side' },
+      { name: 'Bird-dogs', description: 'On all fours, extend the opposite arm and leg, hold briefly, then switch. Keeps the spine stable and strong.', duration: '3 x 8 each side' },
+      { name: 'Chin tucks throughout the day', description: 'The same chin tuck as above, done a few reps at a time during the day to remind the neck to stay in a neutral position.', duration: 'Several reps' }
+    ]
+  },
+  {
+    name: 'Sunday long mobility (30-45 min)',
+    exercises: [
+      { name: 'Foam roll full body', description: 'Slowly roll over quads, IT band, calves, hamstrings, glutes and upper back. Pause on tender spots and breathe.', duration: '10 min' },
+      { name: 'Thoracic rotations', description: 'On all fours, place one hand behind your head, then rotate the upper body open. Great for mid-back and shoulder mobility.', duration: '10 each side' },
+      { name: 'Shoulder dislocates with band', description: 'Hold a band with a wide grip and slowly raise it overhead and behind your back, then return. Opens the shoulders and chest.', duration: '2 x 10' },
+      { name: 'Deep squat hold', description: 'Drop into a deep squat with feet flat and knees tracking outward. Use elbows to push knees out gently. Opens ankles, hips and lower back.', duration: '2 min' },
+      { name: 'Windshield wipers', description: 'Lie on your back, feet wider than shoulders and knees bent. Drop both knees to one side, then the other, to improve hip rotation.', duration: '10 each side' }
+    ]
+  }
+];
+
+const moveMap = {};
+plan.forEach(s => s.sections.forEach(sec => sec.items.forEach(item => {
+  if (item && item.name) moveMap[item.name] = item;
+})));
+stretchGroups.forEach(g => g.exercises.forEach(ex => moveMap[ex.name] = ex));
+support.forEach(s => moveMap[s.name] = s);
+
+let activeDay = null;
 
 function renderPlan() {
   const container = document.getElementById('plan');
   container.innerHTML = plan.map((s, i) => {
     const tags = s.tags.map(t => `<span class="tag tag-${t}">${t.toUpperCase()}</span>`).join('');
+    const details = activeDay === i ? renderDayDetails(s) : '';
+    const cls = activeDay === i ? 'day active' : 'day';
     return `
-      <div class="day ${s.work ? '' : 'day-off'}">
+      <div class="${cls} ${s.work ? '' : 'day-off'}" data-index="${i}">
         <div class="day-header"><span>${s.day} ${s.work ? '' : '(off work)'}</span><span class="day-meta">${s.duration}</span></div>
         <div>${tags} <strong>${s.focus}</strong></div>
         <p class="small">${s.detail}</p>
+        ${details}
       </div>
     `;
   }).join('');
+
+  container.querySelectorAll('.day').forEach(el => {
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('.exercise-item')) return;
+      const idx = +el.getAttribute('data-index');
+      activeDay = activeDay === idx ? null : idx;
+      renderPlan();
+    });
+  });
+}
+
+function longestMoveKey(str) {
+  const keys = Object.keys(moveMap).sort((a, b) => b.length - a.length);
+  for (const k of keys) if (str.startsWith(k)) return k;
+  return null;
+}
+
+function renderDayDetails(s) {
+  return `
+    <div class="day-details">
+      ${s.sections.map(sec => `
+        <h4>${sec.title}</h4>
+        <ul>${sec.items.map(item => {
+          if (typeof item === 'string') {
+            const key = longestMoveKey(item);
+            if (key) {
+              const rest = item.slice(key.length).trim();
+              return `<li class="exercise-item" data-exercise="${key}">${key}${rest ? ' <span class="small">(' + rest + ')</span>' : ''}</li>`;
+            }
+            return `<li>${item}</li>`;
+          }
+          return `<li class="exercise-item" data-exercise="${item.name}"><strong>${item.name}</strong> <span class="small">(${item.sets})</span></li>`;
+        }).join('')}</ul>
+      `).join('')}
+    </div>
+  `;
+}
+
+function youtubeLink(name) {
+  const q = encodeURIComponent('how to do ' + name);
+  return `https://www.youtube.com/results?search_query=${q}`;
+}
+
+function imageLink(name) {
+  const q = encodeURIComponent(name);
+  return `https://placehold.co/300x200/e0e0e0/222?text=${q}`;
+}
+
+function renderStretches() {
+  const container = document.getElementById('stretchContent');
+  container.innerHTML = stretchGroups.map(g => `
+    <div class="stretch-group">
+      <h3>${g.name}</h3>
+      ${g.exercises.map((ex, i) => `
+        <div class="stretch-item" data-group="${g.name}" data-index="${i}">
+          <strong>${ex.name}</strong> <span class="small">(${ex.duration})</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  container.querySelectorAll('.stretch-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const groupName = el.getAttribute('data-group');
+      const idx = +el.getAttribute('data-index');
+      const existing = el.querySelector('.stretch-detail');
+      if (existing) {
+        existing.remove();
+        return;
+      }
+      const group = stretchGroups.find(g => g.name === groupName);
+      const ex = group.exercises[idx];
+      const detail = document.createElement('div');
+      detail.className = 'stretch-detail';
+      detail.innerHTML = `
+        <img src="${imageLink(ex.name)}" alt="${ex.name}">
+        <p>${ex.description}</p>
+        <p><a href="${youtubeLink(ex.name)}" target="_blank" rel="noopener">Find a YouTube demo for ${ex.name}</a></p>
+      `;
+      el.appendChild(detail);
+    });
+  });
 }
 
 function populateSelects() {
@@ -238,7 +521,30 @@ document.getElementById('date').valueAsDate = new Date();
 document.getElementById('checkinForm').addEventListener('submit', renderRecommendation);
 document.getElementById('icsBtn').addEventListener('click', generateICS);
 
+document.getElementById('plan').addEventListener('click', (e) => {
+  const exEl = e.target.closest('.exercise-item');
+  if (!exEl) return;
+  e.stopPropagation();
+  const name = exEl.getAttribute('data-exercise');
+  const ex = moveMap[name];
+  if (!ex) return;
+  const existing = exEl.querySelector('.exercise-detail');
+  if (existing) {
+    existing.remove();
+    return;
+  }
+  const detail = document.createElement('div');
+  detail.className = 'exercise-detail';
+  detail.innerHTML = `
+    <img src="${imageLink(ex.name)}" alt="${ex.name}">
+    <p>${ex.description}</p>
+    <p><a href="${youtubeLink(ex.name)}" target="_blank" rel="noopener">Find a YouTube demo for ${ex.name}</a></p>
+  `;
+  exEl.appendChild(detail);
+});
+
 renderPlan();
+renderStretches();
 populateSelects();
 renderHistory();
 </script>
