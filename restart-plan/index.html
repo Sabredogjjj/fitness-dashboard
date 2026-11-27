@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4-Week Restart Plan</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; margin: 0; padding: 1rem; background: #f4f4f4; color: #222; }
+.container { max-width: 800px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+h1, h2 { margin-top: 0; }
+h2 { margin-top: 1.8rem; border-bottom: 1px solid #eee; padding-bottom: 0.4rem; }
+h3 { margin: 0.6rem 0 0.3rem; font-size: 1rem; }
+.card { border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; background: #fff; }
+.card h3 { margin-top: 0; }
+.small { font-size: 0.85rem; color: #666; }
+label { display: block; font-size: 0.9rem; margin-top: 0.5rem; }
+input, select { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; margin-top: 0.2rem; }
+button { padding: 0.55rem 1rem; border: none; border-radius: 4px; background: #007bff; color: #fff; font-size: 0.95rem; cursor: pointer; margin-top: 0.7rem; }
+button.secondary { background: #6c757d; }
+button.ghost { background: #fff; color: #007bff; border: 1px solid #007bff; }
+.week-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.week-tab { flex: 1; min-width: 70px; margin-top: 0; padding: 0.5rem 0.3rem; background: #e9ecef; color: #333; border: 2px solid transparent; }
+.week-tab.active { background: #fff; border-color: #007bff; color: #007bff; font-weight: 700; }
+.day { border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; cursor: pointer; transition: border-color 0.15s; }
+.day:hover { border-color: #007bff; }
+.day.done { background: #f0fff4; border-color: #28a745; }
+.day-header { font-weight: 700; font-size: 1.05rem; margin-bottom: 0.4rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.day-meta { color: #666; font-size: 0.9rem; }
+.tag { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.8rem; margin-right: 0.3rem; font-weight: 600; background: #ffe0b2; }
+.tag.rest { background: #e2e3e5; }
+.tag.cardio { background: #d1ecf1; }
+.tag.strength { background: #ffe0b2; }
+.tag.stretch { background: #e2d9f3; }
+.tag.today { background: #007bff; color: #fff; }
+.done-badge { font-size: 0.8rem; color: #28a745; font-weight: 700; }
+.day-details { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid #eee; }
+.day-details ul { margin: 0.3rem 0 0.8rem; padding-left: 1.2rem; }
+.day-details li { margin-bottom: 0.3rem; }
+.exercise-item { padding: 0.6rem; border: 1px solid #eee; border-radius: 4px; margin: 0.4rem 0; cursor: pointer; }
+.exercise-item:hover { background: #f9f9f9; border-color: #ddd; }
+.exercise-detail { margin-top: 0.5rem; padding: 0.8rem; background: #f8f8f8; border-radius: 4px; }
+.exercise-detail img { width: 100%; max-width: 320px; height: auto; border-radius: 4px; display: block; margin-bottom: 0.6rem; }
+.stat-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.5rem; }
+.stat { flex: 1; min-width: 100px; background: #f8f9fa; border-radius: 6px; padding: 0.6rem; text-align: center; }
+.stat .num { font-size: 1.2rem; font-weight: 700; }
+.stat .lbl { font-size: 0.75rem; color: #666; }
+.banner { border-radius: 6px; padding: 0.8rem; margin-bottom: 1rem; font-size: 0.9rem; }
+.banner.info { background: #e7f3ff; border: 1px solid #b6daff; }
+.banner.good { background: #f0fff4; border: 1px solid #a3e4b8; }
+.banner.warn { background: #fff8e6; border: 1px solid #ffe0a3; }
+.row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.row > * { flex: 1; min-width: 120px; }
+.weighin-list { font-size: 0.85rem; margin-top: 0.5rem; }
+.weighin-list div { padding: 0.3rem 0; border-bottom: 1px solid #f0f0f0; }
+.check-label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; margin-top: 0; }
+.check-label input { width: auto; margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>4-Week Restart Plan</h1>
+  <p class="small">A gradual return to training. Two strength days in week 1, building to a full Push/Legs/Pull-style week by week 4, plus daily walking. Tap a day to expand it, tap any item for instructions and a demo link.</p>
+
+  <div id="setupCard"></div>
+  <div id="progressCard"></div>
+  <div id="todayCard"></div>
+
+  <div class="card">
+    <h3>What to enter, and when</h3>
+    <ul class="small" style="margin:0.3rem 0 0; padding-left:1.2rem;">
+      <li><b>Every day:</b> your step count, and tick the session off when done.</li>
+      <li><b>Once a week:</b> weight and waist — same day, same time, morning before eating. The check-in box lives under the week tabs below.</li>
+      <li><b>That's it.</b> The plan uses these to show your progress and tell you whether to move on or repeat a week.</li>
+    </ul>
+  </div>
+
+  <div id="weekTabs" class="week-tabs"></div>
+  <div id="adviceBanner"></div>
+  <div id="planContainer"></div>
+  <div id="checkinCard"></div>
+
+  <button class="secondary" id="resetBtn" style="margin-top:1.5rem;">Reset all my data</button>
+</div>
+
+<script>
+const KEY = 'restartPlan_v1';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { return {}; }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
+let data = load();
+if (!data.done) data.done = {};
+if (!data.steps) data.steps = {};
+if (!data.weighins) data.weighins = [];
+if (data.weekOffset === undefined) data.weekOffset = 0;
+
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function daysSince(dateStr) {
+  return Math.floor((new Date(todayStr()) - new Date(dateStr)) / 86400000);
+}
+function currentWeek() {
+  if (!data.setup) return 1;
+  return Math.max(1, Math.min(4, Math.floor(daysSince(data.setup.start) / 7) + 1 - data.weekOffset));
+}
+let selectedWeek = currentWeek();
+
+const weeks = [
+  { name: 'Week 1', theme: 'Ease back in', stepGoal: 6000,
+    days: [
+      { day: 'Monday', type: 'strength', focus: 'Full-Body Strength A', duration: '40 min',
+        detail: 'Light weights, learn the movements again. Leave 2-3 reps "in the tank" on every set.',
+        sections: [
+          { title: 'Warm-up', items: [
+            { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio (bike, rower or brisk treadmill walk) plus a few bodyweight squats and arm circles to raise body temperature.' }
+          ]},
+          { title: 'Main work', items: [
+            { name: 'Goblet squat', sets: '3 x 10', description: 'Hold a dumbbell or kettlebell at your chest, sit down between your knees, keep your chest up, then drive through your whole foot to stand.' },
+            { name: 'Dumbbell bench press', sets: '3 x 10', description: 'Lie on a flat bench, dumbbells at chest height, press up until arms are straight, then lower with control.' },
+            { name: 'Seated cable row', sets: '3 x 10', description: 'Sit tall, pull the handle to your stomach, squeeze your shoulder blades together, then release slowly.' },
+            { name: 'Glute bridge', sets: '3 x 12', description: 'Lie on your back, knees bent, drive your hips up by squeezing your glutes, pause at the top, lower slowly.' },
+            { name: 'Dead bug', sets: '3 x 8 each side', description: 'Lie on your back, arms and knees up. Lower the opposite arm and leg towards the floor while keeping your lower back flat. Alternate sides.' },
+            { name: 'Plank', sets: '3 x 20 sec', description: 'Forearms and toes on the floor, body in a straight line, squeeze glutes and abs. Stop when your hips sag.' }
+          ]}
+        ]},
+      { day: 'Tuesday', type: 'cardio', focus: 'Brisk walk', duration: '25-30 min',
+        detail: 'Fast enough that you can talk but not sing. Outside or treadmill incline.',
+        sections: [ { title: 'Session', items: [
+          { name: 'Brisk walk', sets: '25-30 min', description: 'Walk at a pace that raises your breathing but still lets you hold a conversation. Keep posture tall and swing your arms.' }
+        ]} ]},
+      { day: 'Wednesday', type: 'rest', focus: 'Rest or easy mobility', duration: '10-15 min optional',
+        detail: 'Recovery day. Optional gentle mobility if you feel stiff.',
+        sections: [ { title: 'Optional mobility', items: [
+          { name: 'Cat-cow', sets: '2 x 10', description: 'On all fours, alternate arching your back up and letting it sink down. Move slowly with your breathing.' },
+          { name: 'Hip flexor stretch', sets: '2 x 30 sec each', description: 'Half-kneeling, gently push your hips forward until you feel a stretch at the front of the rear hip. Keep your torso tall.' },
+          { name: "Child's pose", sets: '2 x 30 sec', description: 'Kneel, sit back on your heels and reach your arms forward on the floor. Breathe into your lower back.' }
+        ]} ]},
+      { day: 'Thursday', type: 'strength', focus: 'Full-Body Strength B', duration: '40 min',
+        detail: 'Second gym session. Same idea — controlled reps, nothing to failure.',
+        sections: [
+          { title: 'Warm-up', items: [
+            { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio plus a few bodyweight squats and band pull-aparts.' }
+          ]},
+          { title: 'Main work', items: [
+            { name: 'Leg press', sets: '3 x 10', description: 'Feet shoulder-width on the platform, lower until your knees are near 90 degrees, press through the whole foot without locking knees.' },
+            { name: 'Machine chest press', sets: '3 x 10', description: 'Set the seat so handles are at chest height, press forward, then return slowly without letting the plates slam.' },
+            { name: 'Lat pulldown', sets: '3 x 10', description: 'Grip just outside shoulder width, pull the bar to your upper chest, drive elbows down, return with control.' },
+            { name: 'Romanian deadlift (light)', sets: '3 x 10', description: 'Hold a light bar or dumbbells, push hips back with soft knees, lower until you feel your hamstrings, then stand tall.' },
+            { name: 'Side plank', sets: '3 x 15 sec each', description: 'On one forearm and the side of your foot, lift hips so your body is straight. Easier version: knees on the floor.' }
+          ]}
+        ]},
+      { day: 'Friday', type: 'cardio', focus: 'Brisk walk', duration: '30 min',
+        detail: 'Same as Tuesday. If sore, keep it easy — movement helps recovery.',
+        sections: [ { title: 'Session', items: [
+          { name: 'Brisk walk', sets: '30 min', description: 'Comfortably hard walking pace. Option: treadmill at 3-5% incline.' }
+        ]} ]},
+      { day: 'Saturday', type: 'cardio', focus: 'Optional longer walk', duration: '45-60 min',
+        detail: 'Nice-to-have only. A relaxed longer walk — take someone, listen to a podcast.',
+        sections: [ { title: 'Session', items: [
+          { name: 'Easy long walk', sets: '45-60 min', description: 'Conversational pace, flat or gently rolling route. This is about time on your feet, not speed.' }
+        ]} ]},
+      { day: 'Sunday', type: 'rest', focus: 'Rest + gentle stretch', duration: '15 min optional',
+        detail: 'Full rest is fine. If you want, run the Wednesday mobility routine.',
+        sections: [ { title: 'Optional', items: [
+          { name: 'Gentle stretch', sets: '15 min', description: 'Repeat the Wednesday mobility circuit 2-3 times through, or just rest completely.' }
+        ]} ]}
+    ]},
+  { name: 'Week 2', theme: 'Build the habit', stepGoal: 7000,
+    days: [
+      { day: 'Monday', type: 'strength', focus: 'Full-Body Strength A', duration: '45 min',
+        detail: 'Same lifts as week 1 — add a little weight or a couple of reps where it felt easy.',
+        sections: [
+          { title: 'Warm-up', items: [
+            { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio plus bodyweight squats and arm circles.' }
+          ]},
+          { title: 'Main work', items: [
+            { name: 'Goblet squat', sets: '3 x 12', description: 'Heavier than week 1 if it felt easy. Chest up, sit between your knees, drive through the whole foot.' },
+            { name: 'Dumbbell bench press', sets: '3 x 10', description: 'Add 1-2kg per dumbbell if week 1 was comfortable. Control the lowering phase.' },
+            { name: 'Seated cable row', sets: '3 x 12', description: 'Pull to your stomach, squeeze the shoulder blades, slow return.' },
+            { name: 'Hip thrust', sets: '3 x 10', description: 'Upper back on a bench, bar or dumbbell on hips, drive hips up until your body is straight, squeeze glutes hard at the top.' },
+            { name: 'Plank', sets: '3 x 30 sec', description: 'Straight line from head to heels, glutes and abs tight.' },
+            { name: "Farmer's carry", sets: '3 x 30 m', description: 'Hold a heavy dumbbell in each hand, stand tall and walk with short controlled steps. Great for grip and core.' }
+          ]}
+        ]},
+      { day: 'Tuesday', type: 'cardio', focus: 'Brisk walk', duration: '35 min',
+        detail: 'Slightly longer than week 1.',
+        sections: [ { title: 'Session', items: [
+          { name: 'Brisk walk', sets: '35 min', description: 'Purposeful pace, can talk but not sing.' }
+        ]} ]},
+      { day: 'Wednesday', type: 'strength', focus: 'Full-Body Strength C (upper focus)', duration: '45 min',
+        detail: 'New session — more upper body, lighter legs.',
+        sections: [
+          { title: 'Warm-up', items: [
+            { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio plus band pull-aparts and press-ups against a wall or bench.' }
+          ]},
+          { title: 'Main work', items: [
+            { name: 'Machine chest press', sets: '3 x 10', description: 'Press from chest height, control the return.' },
+            { name: 'One-arm dumbbell row', sets: '3 x 10 each', description: 'One hand and knee on a bench, pull the dumbbell to your hip, squeeze at the top, lower slowly.' },
+            { name: 'Lateral raise', sets: '3 x 12', description: 'Light dumbbells, lift out to the sides to shoulder height, slight elbow bend, slow lower.' },
+            { name: 'Dumbbell curl', sets: '3 x 10', description: 'Elbows pinned at your sides, curl up, squeeze, lower with control. No swinging.' },
+            { name: 'Tricep pushdown', sets: '3 x 12', description: 'Cable station, elbows tucked, press down until arms are straight.' },
+            { name: 'Dead bug', sets: '3 x 10 each side', description: 'Lower opposite arm and leg towards the floor while your lower back stays pressed down.' }
+          ]}
+        ]},
+      { day: 'Thursday', type: 'cardio', focus: 'Walk + stretch', duration: '30 + 10 min',
+        detail: 'Walk first, then the mobility routine while warm.',
+        sections: [
+          { title: 'Cardio', items: [
+            { name: 'Brisk walk', sets: '30 min', description: 'Same purposeful pace as Tuesday.' }
+          ]},
+          { title: 'Stretch', items: [
+            { name: 'Hip flexor stretch', sets: '2 x 30 sec each', description: 'Half-kneeling, push hips gently forward, torso tall.' },
+            { name: 'Hamstring stretch', sets: '2 x 30 sec each', description: 'Lie on your back, loop a towel or band around one foot and gently straighten the leg upwards.' },
+            { name: "Child's pose", sets: '2 x 30 sec', description: 'Sit back on heels, arms forward, breathe into your back.' }
+          ]}
+        ]},
+      { day: 'Friday', type: 'strength', focus: 'Full-Body Strength B', duration: '45 min',
+        detail: 'Same as last Thursday, slightly heavier where comfortable.',
+        sections: [
+          { title: 'Warm-up', items: [
+            { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio plus a few bodyweight squats and band pull-aparts.' }
+          ]},
+          { title: 'Main work', items: [
+            { name: 'Leg press', sets: '3 x 12', description: 'Add weight if week 1 felt easy. Lower under control, no locked knees.' },
+            { name: 'Push-up', sets: '3 x max reps', description: 'Hands under shoulders, body straight, lower chest to near the floor. Easier: hands on a bench. Harder: feet raised.' },
+            { name: 'Lat pulldown', sets: '3 x 10', description: 'Pull to upper chest, elbows down, control the return.' },
+            { name: 'Romanian deadlift', sets: '3 x 10', description: 'Push hips back, soft knees, feel the hamstring stretch, stand tall.' },
+            { name: 'Side plank', sets: '3 x 20 sec each', description: 'Hips lifted, body straight. Knees down if needed.' },
+            { name: 'Calf raise', sets: '3 x 15', description: 'Rise onto the balls of your feet, pause, slow lower. Hold dumbbells to make it harder.' }
+          ]}
+        ]},
+      { day: 'Saturday', type: 'cardio', focus: 'Longer walk or easy cycle', duration: '45-60 min',
+        detail: 'Optional but recommended — pick whichever you enjoy.',
+        sections: [ { title: 'Session', items: [
+          { name: 'Long walk or easy cycle', sets: '45-60 min', description: 'Conversational pace. A gentle bike ride counts too.' }
+        ]} ]},
+      { day: 'Sunday', type: 'rest', focus: 'Rest + stretch', duration: '20 min optional',
+        detail: 'Recovery. Optional longer stretch.',
+        sections: [ { title: 'Optional', items: [
+          { name: 'Stretch routine', sets: '20 min', description: 'Run the Thursday stretch circuit plus cat-cow, 2-3 rounds.' }
+        ]} ]}
+    ]},
+  { name: 'Week 3', theme: 'Add cardio', stepGoal: 8000,
+    days: [
+      { day: 'Monday', type: 'strength', focus: 'Full-Body Strength A', duration: '50 min',
+        detail: 'Barbell options appear this week if you feel ready — stick with dumbbells if not.',
+        sections: [
+          { title: 'Warm-up', items: [
+            { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio, bodyweight squats, then a light warm-up set of your first lift.' }
+          ]},
+          { title: 'Main work', items: [
+            { name: 'Back squat or goblet squat', sets: '4 x 8', description: 'Back squat: bar across upper back, sit down to depth, drive up. Keep it light — or continue with heavier goblet squats.' },
+            { name: 'Barbell bench press', sets: '3 x 10', description: 'Shoulder blades squeezed, lower the bar to mid-chest, press up and slightly back. Use a spotter or safety arms.' },
+            { name: 'Seated cable row', sets: '3 x 12', description: 'Pull to stomach, squeeze shoulder blades, slow return.' },
+            { name: 'Overhead press (light)', sets: '3 x 8', description: 'Bar or dumbbells at shoulders, brace core, press straight overhead, control the lower.' },
+            { name: 'Hanging knee raise', sets: '3 x 10', description: 'Hang from a bar, bring knees towards your chest without swinging. Easier: lying knee raises.' }
+          ]}
+        ]},
+      { day: 'Tuesday', type: 'cardio', focus: 'Zone 2 cardio', duration: '30 min',
+        detail: 'Your first proper cardio session — machine-based, steady pace.',
+        sections: [ { title: 'Session', items: [
+          { name: 'Zone 2 cardio', sets: '30 min', description: 'Treadmill incline walk, bike or cross-trainer at a pace where you can talk in full sentences. Steady, not hard.' }
+        ]} ]},
+      { day: 'Wednesday', type: 'strength', focus: 'Full-Body Strength B', duration: '50 min',
+        detail: 'Volume goes up a touch — 4 sets on the first exercise.',
+        sections: [
+          { title: 'Warm-up', items: [
+            { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio plus a light warm-up set on the leg press.' }
+          ]},
+          { title: 'Main work', items: [
+            { name: 'Leg press', sets: '4 x 10', description: 'Controlled lowering, press through the whole foot, no locked knees.' },
+            { name: 'Romanian deadlift', sets: '3 x 8', description: 'Slightly heavier now. Hips back, flat back, feel the hamstrings.' },
+            { name: 'Lat pulldown', sets: '3 x 10', description: 'Pull to upper chest, drive elbows down, squeeze the back.' },
+            { name: 'Incline dumbbell press', sets: '3 x 10', description: 'Bench at 30-45 degrees, press dumbbells from upper-chest height.' },
+            { name: 'Leg curl', sets: '3 x 12', description: 'Curl heels towards glutes, pause, lower under control.' },
+            { name: 'Cable crunch', sets: '3 x 12', description: 'Kneel at the cable, rope at your head, crunch ribs towards pelvis.' }
+          ]}
+        ]},
+      { day: 'Thursday', type: 'cardio', focus: 'Walk + stretch', duration: '30 + 10 min',
+        detail: 'Easy day between hard days.',
+        sections: [
+          { title: 'Cardio', items: [
+            { name: 'Brisk walk', sets: '30 min', description: 'Purposeful but comfortable pace.' }
+          ]},
+          { title: 'Stretch', items: [
+            { name: 'Hip flexor stretch', sets: '2 x 30 sec each', description: 'Half-kneeling, gentle forward hip push.' },
+            { name: 'Hamstring stretch', sets: '2 x 30 sec each', description: 'Towel or band around foot, straighten leg gently.' },
+            { name: 'Cat-cow', sets: '2 x 10', description: 'Slow spinal movement, all fours, with the breath.' }
+          ]}
+        ]},
+      { day: 'Friday', type: 'strength', focus: 'Full-Body Strength C', duration: '50 min',
+        detail: 'Mixed session — includes carries and rear shoulders.',
+        sections: [
+          { title: 'Warm-up', items: [
+            { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio plus band pull-aparts and bodyweight step-ups.' }
+          ]},
+          { title: 'Main work', items: [
+            { name: 'Step-up', sets: '3 x 10 each leg', description: 'Step onto a knee-height box or bench, drive through the top foot, step down with control. Hold dumbbells to progress.' },
+            { name: 'Machine chest press', sets: '3 x 10', description: 'Press from chest height, control the return.' },
+            { name: 'Seated cable row', sets: '3 x 10', description: 'Pull to stomach, squeeze shoulder blades.' },
+            { name: 'Face pull', sets: '3 x 15', description: 'Rope attachment at face height, pull towards your face with elbows high, squeezing rear shoulders.' },
+            { name: "Farmer's carry", sets: '3 x 40 m', description: 'Heavy dumbbells, tall posture, controlled walking.' },
+            { name: 'Plank', sets: '3 x 30 sec', description: 'Straight line, glutes and abs tight.' }
+          ]}
+        ]},
+      { day: 'Saturday', type: 'cardio', focus: 'Walk-jog intervals (optional) or long walk', duration: '30-45 min',
+        detail: 'Only if you feel good — a gentle reintroduction to jogging.',
+        sections: [ { title: 'Session', items: [
+          { name: 'Walk-jog intervals', sets: '30 min', description: 'Warm up walking 5 min, then repeat: 1 min easy jog + 2 min walk. Finish walking. Skip and take a long walk instead if legs are tired.' }
+        ]} ]},
+      { day: 'Sunday', type: 'rest', focus: 'Stretch', duration: '20-25 min optional',
+        detail: 'Recovery and mobility.',
+        sections: [ { title: 'Optional', items: [
+          { name: 'Stretch routine', sets: '20-25 min', description: 'Thursday circuit plus child\'s pose and a gentle glute stretch (figure-4 on your back), 2-3 rounds.' }
+        ]} ]}
+    ]},
+  { name: 'Week 4', theme: 'Back to structure', stepGoal: 8000,
+    days: [
+      { day: 'Monday', type: 'strength', focus: 'Strength — compound, back, biceps', duration: '55 min',
+        detail: 'Back to your old-style training week, still a notch below full intensity.',
+        sections: [
+          { title: 'Warm-up', items: [
+            { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio plus a light warm-up set of squats and rows.' }
+          ]},
+          { title: 'Main work', items: [
+            { name: 'Back squat', sets: '3 x 8', description: 'Moderate weight. Sit to depth, drive through the whole foot, chest up.' },
+            { name: 'Bent-over barbell row', sets: '3 x 8', description: 'Hinge at hips, flat back, pull the bar to your lower ribs, squeeze shoulder blades.' },
+            { name: 'Romanian deadlift', sets: '3 x 8', description: 'Hips back, soft knees, flat back, feel the hamstring stretch.' },
+            { name: 'Lat pulldown', sets: '3 x 10', description: 'Pull to upper chest, elbows down and back.' },
+            { name: 'Barbell curl', sets: '3 x 10', description: 'Palms up, elbows pinned, curl and squeeze, slow lower.' },
+            { name: 'Plank', sets: '3 x 30-40 sec', description: 'Straight line, brace everything.' }
+          ]}
+        ]},
+      { day: 'Tuesday', type: 'cardio', focus: 'Zone 2 cardio', duration: '35-40 min',
+        detail: 'Steady engine work.',
+        sections: [ { title: 'Session', items: [
+          { name: 'Zone 2 cardio', sets: '35-40 min', description: 'Treadmill incline, bike or cross-trainer. Full-sentence pace.' }
+        ]} ]},
+      { day: 'Wednesday', type: 'strength', focus: 'Strength — lower body + core', duration: '55 min',
+        detail: 'Legs and trunk, mirroring your old running-strength day.',
+        sections: [
+          { title: 'Warm-up', items: [
+            { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio, bodyweight squats, a few light lunges.' }
+          ]},
+          { title: 'Main work', items: [
+            { name: 'Leg press', sets: '3 x 10', description: 'Controlled, full range, no locked knees.' },
+            { name: 'Walking lunge', sets: '3 x 8 each leg', description: 'Step forward, back knee lightly touches, drive through the front foot. Bodyweight or dumbbells.' },
+            { name: 'Leg curl', sets: '3 x 12', description: 'Heels to glutes, pause, slow return.' },
+            { name: 'Calf raise', sets: '4 x 15', description: 'Full range, pause at the top. Add dumbbells to progress.' },
+            { name: 'Glute bridge', sets: '3 x 12', description: 'Hips up, squeeze glutes, slow lower. Single-leg for a challenge.' },
+            { name: 'Hanging leg raise', sets: '3 x 10', description: 'No swinging — raise knees or straight legs using the abs.' }
+          ]}
+        ]},
+      { day: 'Thursday', type: 'cardio', focus: 'Easy tempo intro', duration: '25-30 min',
+        detail: 'First taste of faster work — gentle intervals.',
+        sections: [ { title: 'Session', items: [
+          { name: 'Tempo intervals', sets: '6 x (1 min faster + 2 min easy)', description: '5-min easy warm-up, then alternate 1 min at a "comfortably hard" pace with 2 min easy. Walk or very easy jog between. Cool down 5 min.' }
+        ]} ]},
+      { day: 'Friday', type: 'strength', focus: 'Strength — push, shoulders, triceps', duration: '60 min',
+        detail: 'Your longer session, like old Fridays.',
+        sections: [
+          { title: 'Warm-up', items: [
+            { name: 'General warm-up', sets: '5-10 min', description: 'Light cardio, band pull-aparts, light warm-up sets on the bench.' }
+          ]},
+          { title: 'Main work', items: [
+            { name: 'Barbell bench press', sets: '4 x 8', description: 'Shoulder blades squeezed, bar to mid-chest, press up and slightly back. Use a spotter.' },
+            { name: 'Overhead press', sets: '3 x 8', description: 'Brace core, press straight up, control the lower.' },
+            { name: 'Incline dumbbell press', sets: '3 x 10', description: 'Bench 30-45 degrees, press from upper chest.' },
+            { name: 'Lateral raise', sets: '3 x 12', description: 'Out to shoulder height, slight elbow bend, slow lower.' },
+            { name: 'Tricep pushdown', sets: '3 x 12', description: 'Elbows tucked, press to straight arms.' },
+            { name: 'Overhead tricep extension', sets: '3 x 10', description: 'Dumbbell overhead, bend elbows behind the head, extend.' },
+            { name: 'Cable crunch', sets: '3 x 12-15', description: 'Crunch ribs towards pelvis, slow release.' }
+          ]}
+        ]},
+      { day: 'Saturday', type: 'cardio', focus: 'Parkrun walk-jog or long walk', duration: '45-60 min',
+        detail: 'If you fancy it, parkrun is back on the menu — walk-jog it, no pressure.',
+        sections: [ { title: 'Session', items: [
+          { name: 'Parkrun walk-jog or long walk', sets: '45-60 min', description: 'Parkrun: alternate jogging and walking as needed — nobody cares about the time. Or a long easy walk. Either counts.' }
+        ]} ]},
+      { day: 'Sunday', type: 'stretch', focus: 'Long stretch', duration: '25-30 min',
+        detail: 'Proper recovery session to finish the month.',
+        sections: [ { title: 'Stretch routine', items: [
+          { name: 'Cat-cow', sets: '2 x 10', description: 'Slow spinal waves on all fours.' },
+          { name: 'Hip flexor stretch', sets: '2 x 45 sec each', description: 'Half-kneeling, gentle forward push, tall torso.' },
+          { name: 'Hamstring stretch', sets: '2 x 45 sec each', description: 'Towel around foot, gently straighten the leg.' },
+          { name: 'Figure-4 glute stretch', sets: '2 x 45 sec each', description: 'On your back, cross ankle over knee, pull the thigh towards you.' },
+          { name: "Child's pose", sets: '2 x 45 sec', description: 'Sink back onto heels, arms forward, breathe into your back.' },
+          { name: 'Doorway chest stretch', sets: '2 x 30 sec each', description: 'Forearm on a door frame, step through gently to stretch the chest and front of shoulder.' }
+        ]} ]}
+    ]}
+];
+
+const typeLabel = { strength: 'Strength', cardio: 'Cardio', rest: 'Rest', stretch: 'Stretch' };
+const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const todayName = dayNames[new Date().getDay()];
+const dayOrder = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function ytLink(name){ return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' exercise form'); }
+function imgUrl(name){ return 'https://placehold.co/320x200/e9ecef/495057?text=' + encodeURIComponent(name); }
+
+/* ---------- setup ---------- */
+function renderSetup() {
+  const el = document.getElementById('setupCard');
+  if (data.setup) {
+    el.innerHTML = '';
+    return;
+  }
+  el.innerHTML = `<div class="card">
+    <h3>Quick setup (one time)</h3>
+    <p class="small">These are your starting numbers. You'll re-enter weight and waist once a week so the plan can show your progress.</p>
+    <div class="row">
+      <div><label>Current weight (kg)</label><input type="number" step="0.1" id="sWeight" placeholder="e.g. 92.5"></div>
+      <div><label>Waist (cm)</label><input type="number" step="0.5" id="sWaist" placeholder="e.g. 102"></div>
+      <div><label>Target weight (kg, optional)</label><input type="number" step="0.1" id="sTarget" placeholder="e.g. 85"></div>
+    </div>
+    <button id="setupSave">Start my plan</button>
+  </div>`;
+  document.getElementById('setupSave').onclick = () => {
+    const w = parseFloat(document.getElementById('sWeight').value);
+    const waist = parseFloat(document.getElementById('sWaist').value);
+    const target = parseFloat(document.getElementById('sTarget').value);
+    if (!w || !waist) { alert('Enter at least your weight and waist.'); return; }
+    data.setup = { weight: w, waist: waist, target: target || null, start: todayStr() };
+    save(); renderAll();
+  };
+}
+
+/* ---------- progress ---------- */
+function latestWeighin() { return data.weighins.length ? data.weighins[data.weighins.length-1] : null; }
+
+function renderProgress() {
+  const el = document.getElementById('progressCard');
+  if (!data.setup) { el.innerHTML=''; return; }
+  const latest = latestWeighin();
+  const wNow = latest ? latest.weight : data.setup.weight;
+  const waistNow = latest ? latest.waist : data.setup.waist;
+  const dW = (wNow - data.setup.weight).toFixed(1);
+  const dWaist = (waistNow - data.setup.waist).toFixed(1);
+  let totalSessions = 0, doneSessions = 0;
+  weeks.forEach((w,wi) => w.days.forEach((d,di) => {
+    if (d.type === 'strength' || d.type === 'cardio') { totalSessions++; if (data.done['w'+wi+'d'+di]) doneSessions++; }
+  }));
+  const stepVals = Object.values(data.steps);
+  const avgSteps = stepVals.length ? Math.round(stepVals.reduce((a,b)=>a+b,0)/stepVals.length) : 0;
+  el.innerHTML = `<div class="card">
+    <h3>Your progress</h3>
+    <div class="stat-grid">
+      <div class="stat"><div class="num">${wNow} kg</div><div class="lbl">weight (${dW>0?'+':''}${dW} kg)</div></div>
+      <div class="stat"><div class="num">${waistNow} cm</div><div class="lbl">waist (${dWaist>0?'+':''}${dWaist} cm)</div></div>
+      <div class="stat"><div class="num">${doneSessions}/${totalSessions}</div><div class="lbl">sessions done</div></div>
+      <div class="stat"><div class="num">${avgSteps || '—'}</div><div class="lbl">avg daily steps</div></div>
+    </div>
+    ${data.setup.target ? `<p class="small" style="margin-top:0.5rem;">Target: ${data.setup.target} kg — ${(wNow - data.setup.target).toFixed(1)} kg to go.</p>` : ''}
+  </div>`;
+}
+
+/* ---------- today ---------- */
+function renderToday() {
+  const el = document.getElementById('todayCard');
+  if (!data.setup) { el.innerHTML=''; return; }
+  const wk = weeks[currentWeek()-1];
+  const dIdx = wk.days.findIndex(d => d.day === todayName);
+  const t = todayStr();
+  const stepsToday = data.steps[t] || '';
+  const sessHtml = dIdx >= 0
+    ? `<p style="margin:0.3rem 0;"><b>Today's session:</b> ${esc(wk.days[dIdx].focus)} (${esc(wk.days[dIdx].duration)})
+       <label class="check-label"><input type="checkbox" id="todayDone" ${data.done['w'+(currentWeek()-1)+'d'+dIdx]?'checked':''}> done</label></p>`
+    : `<p style="margin:0.3rem 0;"><b>Today:</b> no scheduled session — get your steps in.</p>`;
+  el.innerHTML = `<div class="card" style="border-left:4px solid #007bff;">
+    <h3>Today — ${esc(todayName)} (${esc(wk.name)})</h3>
+    ${sessHtml}
+    <div class="row" style="align-items:flex-end;">
+      <div><label>Steps today (goal ${wk.stepGoal.toLocaleString()}+)</label><input type="number" id="stepsInput" value="${stepsToday}" placeholder="e.g. 7500"></div>
+      <div><button id="stepsSave">Save steps</button></div>
+    </div>
+  </div>`;
+  const cb = document.getElementById('todayDone');
+  if (cb) cb.onchange = () => {
+    data.done['w'+(currentWeek()-1)+'d'+dIdx] = cb.checked;
+    if (!cb.checked) delete data.done['w'+(currentWeek()-1)+'d'+dIdx];
+    save(); renderAll();
+  };
+  document.getElementById('stepsSave').onclick = () => {
+    const v = parseInt(document.getElementById('stepsInput').value, 10);
+    if (!v) return;
+    data.steps[t] = v; save(); renderAll();
+  };
+}
+
+/* ---------- week tabs + advice ---------- */
+function renderWeekTabs() {
+  const el = document.getElementById('weekTabs');
+  el.innerHTML = weeks.map((w,i) =>
+    `<button class="week-tab ${i===selectedWeek?'active':''}" data-w="${i}">${i+1}. ${esc(w.theme)}</button>`).join('');
+  el.querySelectorAll('.week-tab').forEach(b => b.onclick = () => { selectedWeek = +b.dataset.w; renderAll(); });
+}
+
+function weekStats(wi) {
+  let sched = 0, done = 0;
+  weeks[wi].days.forEach((d,di) => {
+    if (d.type === 'strength' || d.type === 'cardio') { sched++; if (data.done['w'+wi+'d'+di]) done++; }
+  });
+  return { sched, done };
+}
+
+function renderAdvice() {
+  const el = document.getElementById('adviceBanner');
+  if (!data.setup) { el.innerHTML=''; return; }
+  const cw = currentWeek()-1;
+  const s = weekStats(cw);
+  const pct = s.sched ? s.done/s.sched : 0;
+  let html;
+  if (cw === 3 && pct >= 0.8) {
+    html = `<div class="banner good"><b>End of the month.</b> You've hit ${s.done}/${s.sched} sessions this week — you're ready to move back to a full plan or run this week 4 again a notch heavier.</div>`;
+  } else if (pct >= 0.8 && daysSince(data.setup.start) >= (cw+data.weekOffset+1)*7 - 1) {
+    html = `<div class="banner good"><b>Nice week — ${s.done}/${s.sched} sessions done.</b> Move to the next week when ready.</div>`;
+  } else if (selectedWeek === cw) {
+    html = `<div class="banner info"><b>${esc(weeks[cw].name)}:</b> ${s.done}/${s.sched} sessions done so far. Aim for at least ${Math.ceil(s.sched*0.8)} before moving on — consistency beats intensity this month.</div>`;
+  } else {
+    html = `<div class="banner info">Viewing ${esc(weeks[selectedWeek].name)}. Your current week is ${esc(weeks[cw].name)}.</div>`;
+  }
+  if (cw < 3 && selectedWeek === cw && pct < 0.5 && daysSince(data.setup.start) >= (cw+data.weekOffset+1)*7) {
+    html += `<div class="banner warn">Less than half of last week's sessions got done — no shame in repeating a week. <button class="ghost" id="repeatWeek" style="margin:0.3rem 0 0;">Repeat this week</button></div>`;
+  }
+  el.innerHTML = html;
+  const rb = document.getElementById('repeatWeek');
+  if (rb) rb.onclick = () => { data.weekOffset++; save(); renderAll(); };
+}
+
+/* ---------- plan ---------- */
+function renderDayDetails(wi, di) {
+  const d = weeks[wi].days[di];
+  let html = `<p class="small">${esc(d.detail)}</p>`;
+  if (d.type === 'strength') html += `<p class="small"><b>Progression:</b> when you hit the top of the rep range on every set, add about 2.5kg next time.</p>`;
+  d.sections.forEach(s => {
+    html += `<h4>${esc(s.title)}</h4><ul>`;
+    s.items.forEach(it => {
+      html += `</ul><div class="exercise-item" data-exercise="${esc(it.name)}"><b>${esc(it.name)}</b> <span class="small">— ${esc(it.sets)}</span></div><ul>`;
+    });
+    html += `</ul>`;
+  });
+  html = html.replace(/<ul><\/ul>/g, '');
+  return html;
+}
+
+function renderPlan() {
+  const el = document.getElementById('planContainer');
+  const w = weeks[selectedWeek];
+  el.innerHTML = `<h2>${esc(w.name)} — ${esc(w.theme)}</h2>` +
+    w.days.map((d,di) => {
+      const key = 'w'+selectedWeek+'d'+di;
+      const isToday = selectedWeek === currentWeek()-1 && d.day === todayName;
+      return `<div class="day ${data.done[key]?'done':''}" data-w="${selectedWeek}" data-d="${di}">
+        <div class="day-header"><span>${esc(d.day)}${isToday?' <span class="tag today">today</span>':''}</span>
+          <span>${data.done[key]?'<span class="done-badge">DONE</span>':''}</span></div>
+        <div class="day-meta"><span class="tag ${d.type}">${typeLabel[d.type]}</span> ${esc(d.focus)} — ${esc(d.duration)}</div>
+        <div class="day-details" style="display:none;">${renderDayDetails(selectedWeek,di)}
+          <label class="check-label"><input type="checkbox" class="day-check" data-key="${key}" ${data.done[key]?'checked':''}> mark session done</label>
+        </div>
+      </div>`;
+    }).join('');
+
+  el.querySelectorAll('.day').forEach(dayEl => {
+    dayEl.addEventListener('click', e => {
+      if (e.target.closest('.exercise-item') || e.target.closest('.day-check')) return;
+      const det = dayEl.querySelector('.day-details');
+      det.style.display = det.style.display === 'none' ? 'block' : 'none';
+    });
+  });
+  el.querySelectorAll('.exercise-item').forEach(it => {
+    it.addEventListener('click', e => {
+      e.stopPropagation();
+      const existing = it.querySelector('.exercise-detail');
+      if (existing) { existing.remove(); return; }
+      document.querySelectorAll('.exercise-detail').forEach(d2 => d2.remove());
+      const name = it.dataset.exercise;
+      const item = findItem(name);
+      const div = document.createElement('div');
+      div.className = 'exercise-detail';
+      div.innerHTML = `<img src="${imgUrl(name)}" alt="${esc(name)}">
+        <p style="margin:0 0 0.5rem;">${esc(item ? item.description : '')}</p>
+        <a href="${ytLink(name)}" target="_blank" rel="noopener">Find a YouTube demo</a>`;
+      it.appendChild(div);
+    });
+  });
+  el.querySelectorAll('.day-check').forEach(cb => {
+    cb.addEventListener('click', e => {
+      e.stopPropagation();
+      if (cb.checked) data.done[cb.dataset.key] = true; else delete data.done[cb.dataset.key];
+      save(); renderAll();
+    });
+  });
+}
+
+function findItem(name) {
+  for (const w of weeks) for (const d of w.days) for (const s of d.sections) for (const it of s.items)
+    if (it.name === name) return it;
+  return null;
+}
+
+/* ---------- weekly check-in ---------- */
+function renderCheckin() {
+  const el = document.getElementById('checkinCard');
+  if (!data.setup) { el.innerHTML=''; return; }
+  const hasThisWeek = data.weighins.some(w => w.week === selectedWeek+1);
+  const list = data.weighins.map(w =>
+    `<div>Week ${w.week} — ${w.date}: <b>${w.weight} kg</b>, waist <b>${w.waist} cm</b></div>`).join('');
+  el.innerHTML = `<div class="card">
+    <h3>Weekly weigh-in — ${esc(weeks[selectedWeek].name)}</h3>
+    ${hasThisWeek ? '<p class="small">Already logged for this week — saving again will update it.</p>' : '<p class="small">Same time each week: morning, before eating, after the bathroom.</p>'}
+    <div class="row">
+      <div><label>Weight (kg)</label><input type="number" step="0.1" id="wWeight"></div>
+      <div><label>Waist (cm)</label><input type="number" step="0.5" id="wWaist"></div>
+      <div><button id="weighinSave">Log it</button></div>
+    </div>
+    ${list ? `<div class="weighin-list">${list}</div>` : ''}
+  </div>`;
+  document.getElementById('weighinSave').onclick = () => {
+    const w = parseFloat(document.getElementById('wWeight').value);
+    const waist = parseFloat(document.getElementById('wWaist').value);
+    if (!w || !waist) { alert('Enter weight and waist.'); return; }
+    data.weighins = data.weighins.filter(x => x.week !== selectedWeek+1);
+    data.weighins.push({ week: selectedWeek+1, date: todayStr(), weight: w, waist: waist });
+    data.weighins.sort((a,b) => a.week - b.week);
+    save(); renderAll();
+  };
+}
+
+document.getElementById('resetBtn').onclick = () => {
+  if (confirm('Delete all saved weights, steps and ticked sessions?')) {
+    localStorage.removeItem(KEY);
+    data = { done:{}, steps:{}, weighins:[], weekOffset:0 };
+    selectedWeek = 1;
+    renderAll();
+  }
+};
+
+function renderAll() {
+  renderSetup(); renderProgress(); renderToday();
+  renderWeekTabs(); renderAdvice(); renderPlan(); renderCheckin();
+}
+renderAll();
+</script>
+</body>
+</html>
